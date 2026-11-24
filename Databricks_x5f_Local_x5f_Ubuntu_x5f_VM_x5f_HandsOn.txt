@@ -1,0 +1,715 @@
+DATABRICKS IN UBUNTU VM - LOCAL ENVIRONMENT - ALL HANDS-ON YOU CAN EXECUTE WITHOUT AZURE
+For: Hyarel Sonawane
+VM: Ubuntu 22.04 - Local - No Azure Account Needed - No Databricks Cloud Needed
+Tool: PySpark - Same Engine As Databricks - Databricks Runs On Spark, You Run Spark Locally
+Goal: Do 90% Databricks Practicals In Your Own VM - With Python Code + Comment Every Line + Output After Every Execution
+Language: Simple English
+
+============================================================
+BIG IDEA - WHAT IS LOCAL DATABRICKS?
+============================================================
+Databricks Cloud = Spark + Notebook + Cluster + UI in Cloud.
+Local Ubuntu VM = Spark + Terminal + Python File in Your VM.
+
+Engine is SAME - Apache Spark.
+Code is SAME - spark.read.csv(), df.filter(), df.groupBy(), Delta Lake.
+Only difference:
+- Cloud: You click in Browser, Cluster in Cloud.
+- Local: You type in Terminal, Spark in Your VM.
+
+If you learn Local Spark, you know Databricks. In interview, you can say:
+"I practiced Databricks logic locally with PySpark on Ubuntu VM, because engine is same - Spark. I also know Databricks Cloud UI - Workspace, Cluster, Notebook."
+
+That is 100% true and interviewer will accept.
+
+============================================================
+WHAT YOU CAN DO IN UBUNTU VM VS WHAT YOU CANNOT DO
+============================================================
+CAN DO IN VM - 90% - All Core Databricks:
+- PySpark DataFrame - read, show, filter, select, groupBy, join - YES
+- Spark SQL - CREATE VIEW, SELECT, GROUP BY - YES
+- Delta Lake - CREATE TABLE, Time Travel, Merge, Optimize - YES - With delta-spark package
+- Medallion - Bronze -> Silver -> Gold - YES
+- MLflow - Track experiments - YES
+- Python + Pandas + PySpark - YES
+- Cost Saving, Jobs via Cron - YES - Cron is like Databricks Jobs, but on VM
+
+CANNOT DO IN VM - 10% - Only Cloud UI Parts:
+- Databricks Workspace UI - No, VM has Terminal, not Browser UI
+- Databricks Cluster UI - No, VM has local Spark, not Cloud Cluster
+- Unity Catalog - No, Unity Catalog is Cloud only - But you can simulate with database.table - 2 level
+- ADLS Mount - No, ADLS is Azure Storage - But you can use local folder /home/ubuntu/data as storage
+- Auto-scaling Cluster - No, VM has fixed RAM
+
+So for learning, VM is enough. For interview, you need to know both - Local Spark + Cloud UI theory.
+
+============================================================
+PREREQUISITES - INSTALL BEFORE PROJECT - DO NOT SKIP - CHECK EVERY STEP
+============================================================
+
+PREREQUISITE 1 - CHECK UBUNTU VERSION
+Purpose: Confirm VM is Ubuntu 22.04
+Command:
+lsb_release -a
+Expected Output:
+Distributor ID: Ubuntu
+Description: Ubuntu 22.04.4 LTS
+Release: 22.04
+
+PREREQUISITE 2 - UPDATE UBUNTU
+Purpose: Update package list, so Java + Python install will work.
+Command:
+sudo apt update
+Wait: 1-2 minutes. You will see "Reading package lists... Done"
+Verify:
+echo $?
+Expected Output: 0 - Means success.
+
+PREREQUISITE 3 - CHECK PYTHON
+Purpose: PySpark needs Python.
+Command:
+python3 --version
+Expected Output: Python 3.10.12 or higher
+If not installed:
+sudo apt install -y python3
+
+PREREQUISITE 4 - CHECK PIP
+Purpose: pip installs PySpark.
+Command:
+pip3 --version
+Expected Output: pip 22.0.2 or higher
+If not installed:
+sudo apt install -y python3-pip
+
+PREREQUISITE 5 - INSTALL JAVA - MUST FOR SPARK - DO NOT SKIP
+Purpose: Spark runs on Java. Without Java, Spark will not start. This is most important prerequisite for Databricks local.
+Check if Java already installed:
+java -version
+If Output is: openjdk 11.0.22 or openjdk 17 - Java already installed, skip install, go to Prerequisite 6.
+If Output is: Command not found - Install now.
+
+Install Command:
+sudo apt install -y default-jdk
+Wait: 2-3 minutes. Java is big.
+
+Verify Command:
+java -version
+Expected Output:
+openjdk version "11.0.22" 2024-01-16
+OpenJDK Runtime Environment
+OpenJDK 64-Bit Server VM
+
+If you see this, Java ready.
+
+Set JAVA_HOME - Tell Spark where Java is:
+Command:
+echo $JAVA_HOME
+If Output is empty, set it:
+export JAVA_HOME=/usr/lib/jvm/java-11-openjdk-amd64
+echo 'export JAVA_HOME=/usr/lib/jvm/java-11-openjdk-amd64' >> ~/.bashrc
+source ~/.bashrc
+Verify:
+echo $JAVA_HOME
+Expected Output: /usr/lib/jvm/java-11-openjdk-amd64
+
+PREREQUISITE 6 - INSTALL PYSPARK + PANDAS + DELTA-SPARK
+Purpose: PySpark is Spark for Python. Pandas for CSV. Delta-Spark for Delta Lake.
+Check if already installed:
+pip3 show pyspark
+If Output shows Version: 3.5.0 - Already installed, skip.
+If Output shows WARNING: Package not found - Install now.
+
+Install Command - This will take 3-5 minutes, do not close terminal:
+pip3 install pyspark==3.5.0 pandas delta-spark==3.0.0 mlflow
+
+What it installs:
+- pyspark 3.5.0 - Spark engine
+- pandas - For CSV to Pandas conversion
+- delta-spark 3.0.0 - For Delta Lake Time Travel, Merge
+- mlflow - For ML experiment tracking
+
+Verify Command:
+pip3 show pyspark | grep Version
+Expected Output: Version: 3.5.0
+
+Verify Command 2:
+python3 -c "import pyspark; print(pyspark.__version__)"
+Expected Output: 3.5.0
+
+If you see 3.5.0, prerequisites done.
+
+PREREQUISITE 7 - CHECK DISK + MEMORY + INTERNET
+Commands:
+df -h
+free -h
+ping -c 3 google.com
+Expected: Disk Avail at least 2G, Memory total 1.9Gi, Ping 0% loss.
+
+ALL PREREQUISITES DONE. NOW HANDS-ON STARTS.
+
+============================================================
+STEP 0 - CREATE PROJECT FOLDER + ITIL CSV FILE
+============================================================
+Purpose: All files in one folder. Easy to find.
+
+Command 1 - Go Home:
+cd ~
+
+Command 2 - Create Folder:
+mkdir -p databricks_local/data
+cd databricks_local
+
+Command 3 - Verify:
+pwd
+Expected Output: /home/ubuntu/databricks_local
+
+Command 4 - Create CSV File - itil_tickets.csv:
+cat > data/itil_tickets.csv << 'EOF'
+TicketID,Type,Severity,SLA,Summary,Status
+ITIL-101,INCIDENT,Critical,1 hour,Server down,Open
+ITIL-102,PROBLEM,Medium,24 hours,Server goes down again,Open
+ITIL-103,CHANGE,Medium,24 hours,Upgrade EKS needs CAB,Approved
+ITIL-104,REQUEST,Medium,24 hours,Need new laptop,Open
+ITIL-105,INCIDENT,Critical,1 hour,Payment service down,Open
+ITIL-106,INCIDENT,Medium,4 hours,App slow,Closed
+EOF
+
+Verify CSV:
+cat data/itil_tickets.csv
+Expected Output: Same 7 lines - 1 header + 6 rows.
+
+STEP 0 DONE.
+
+============================================================
+HANDS-ON 1 - HELLO SPARK - FIRST PYSPARK PROGRAM - DAY 1 IN DATABRICKS
+Topics: SparkSession, Hello World
+============================================================
+Purpose: Create SparkSession - SparkSession is entry point. Without SparkSession, no Spark code works. In Databricks, SparkSession is auto created as spark. In VM, you must create it yourself.
+
+Create File: day1_hello.py
+Command:
+cat > day1_hello.py << 'PYEOF'
+from pyspark.sql import SparkSession  # from pyspark.sql import SparkSession - Import SparkSession class - Needed to start Spark
+
+spark = SparkSession.builder.appName("ITIL-Day1-Hello").master("local[*]").getOrCreate()  # SparkSession.builder - Builder to create Spark - .appName("ITIL-Day1-Hello") - Name of app - Shows in logs - .master("local[*]") - Run on local VM, use all CPU cores - * means all cores - .getOrCreate() - Create if not exists, or get existing
+
+print("Hello Databricks Local")  # print() - Shows text
+print("My Name is Hyarel Sonawane")  # print() - Shows name
+print(2 + 3)  # print() - Shows 5 - Addition
+
+print(f"Spark Version: {spark.version}")  # f-string - Shows Spark version - spark.version is property
+
+spark.stop()  # spark.stop() - Stops Spark - Frees memory - Always stop at end
+PYEOF
+
+Run Command:
+python3 day1_hello.py
+
+Expected Output - You Must See This:
+Hello Databricks Local
+My Name is Hyarel Sonawane
+5
+Spark Version: 3.5.0
+... plus Spark logs - INFO ... - Ignore logs, they are normal.
+
+Meaning: Spark works in VM. Day 1 Done.
+
+If Error: JAVA_HOME not set - Run export JAVA_HOME=/usr/lib/jvm/java-11-openjdk-amd64 and run again.
+If Error: No module named pyspark - Run pip3 install pyspark==3.5.0 and run again.
+
+============================================================
+HANDS-ON 2 - READ CSV + SHOW + COUNT + SCHEMA - DAY 2 IN DATABRICKS
+Topics: spark.read.csv, DataFrame, show(), count(), printSchema()
+============================================================
+Create File: day2_read.py
+Command:
+cat > day2_read.py << 'PYEOF'
+from pyspark.sql import SparkSession  # Import SparkSession
+
+spark = SparkSession.builder.appName("ITIL-Day2-Read").master("local[*]").getOrCreate()  # Create SparkSession - Same as Day 1
+
+df = spark.read.csv("data/itil_tickets.csv", header=True, inferSchema=True)  # spark.read.csv() - Reads CSV file - header=True means first row is header - inferSchema=True means auto detect String/Int - df is DataFrame
+
+df.show()  # df.show() - Shows first 20 rows in table format - Action - Triggers Spark execution
+
+print(f"Total Rows: {df.count()}")  # df.count() - Counts total rows - Should be 6 - print with f-string
+
+df.printSchema()  # df.printSchema() - Shows columns + data types - Like DESCRIBE TABLE
+
+spark.stop()  # Stop Spark
+PYEOF
+
+Run:
+python3 day2_read.py
+
+Expected Output:
+[STRIPPED 65 bytes]
+|TicketID|    Type|Severity|     SLA|             Summary|Status|
+[STRIPPED 65 bytes]
+|ITIL-101|INCIDENT|Critical|  1 hour|         Server down|  Open|
+|ITIL-102| PROBLEM|  Medium|24 hours|Server goes down ...|  Open|
+|ITIL-103|  CHANGE|  Medium|24 hours|Upgrade EKS needs...|Approved|
+|ITIL-104| REQUEST|  Medium|24 hours|     Need new laptop|  Open|
+|ITIL-105|INCIDENT|Critical|  1 hour|Payment service down|  Open|
+|ITIL-106|INCIDENT|  Medium|  4 hours|            App slow|Closed|
+[STRIPPED 65 bytes]
+Total Rows: 6
+root
+ |-- TicketID: string (nullable = true)
+ |-- Type: string (nullable = true)
+ |-- Severity: string (nullable = true)
+ |-- SLA: string (nullable = true)
+ |-- Summary: string (nullable = true)
+ |-- Status: string (nullable = true)
+
+Meaning: CSV read, DataFrame created, 6 rows. Day 2 Done.
+
+============================================================
+HANDS-ON 3 - FILTER + SELECT + GROUPBY - DAY 3 IN DATABRICKS
+Topics: Transformations vs Actions, filter(), select(), groupBy()
+============================================================
+Create File: day3_filter.py
+Command:
+cat > day3_filter.py << 'PYEOF'
+from pyspark.sql import SparkSession  # Import SparkSession
+
+spark = SparkSession.builder.appName("ITIL-Day3-Filter").master("local[*]").getOrCreate()  # Create Spark
+
+df = spark.read.csv("data/itil_tickets.csv", header=True, inferSchema=True)  # Read CSV - Same as Day 2
+
+# --- FILTER - Show only Critical ---
+df_critical = df.filter(df.Severity == "Critical")  # df.filter() - Transformation - Lazy - Just plan, not execute - Filters where Severity == Critical - Result in df_critical
+print("=== CRITICAL TICKETS ===")  # print() - Heading
+df_critical.show()  # show() - Action - Now Spark executes filter + show together
+
+# --- SELECT - Show only TicketID and Type ---
+df_select = df.select("TicketID", "Type")  # df.select() - Transformation - Picks only 2 columns
+print("=== TICKETID + TYPE ONLY ===")  # Heading
+df_select.show()  # Action - Shows only 2 columns
+
+# --- GROUPBY - Count by Type ---
+df_group = df.groupBy("Type").count()  # df.groupBy("Type") - Groups by Type - .count() - Counts in each group - Like GROUP BY in SQL
+print("=== COUNT BY TYPE ===")  # Heading
+df_group.show()  # Action - Shows group result
+
+spark.stop()  # Stop Spark
+PYEOF
+
+Run:
+python3 day3_filter.py
+
+Expected Output:
+=== CRITICAL TICKETS ===
+ITIL-101, INCIDENT, Critical, 1 hour, Server down, Open
+ITIL-105, INCIDENT, Critical, 1 hour, Payment service down, Open
+=== TICKETID + TYPE ONLY ===
+ITIL-101, INCIDENT
+ITIL-102, PROBLEM
+ITIL-103, CHANGE
+ITIL-104, REQUEST
+ITIL-105, INCIDENT
+ITIL-106, INCIDENT
+=== COUNT BY TYPE ===
+INCIDENT, 3
+PROBLEM, 1
+CHANGE, 1
+REQUEST, 1
+
+Meaning: Filter = 2 Critical, GroupBy INCIDENT = 3. Day 3 Done.
+
+============================================================
+HANDS-ON 4 - SPARK SQL - DAY 4 IN DATABRICKS
+Topics: createOrReplaceTempView, Spark SQL, CACHE
+============================================================
+Create File: day4_sql.py
+Command:
+cat > day4_sql.py << 'PYEOF'
+from pyspark.sql import SparkSession  # Import SparkSession
+
+spark = SparkSession.builder.appName("ITIL-Day4-SQL").master("local[*]").getOrCreate()  # Create Spark
+
+df = spark.read.csv("data/itil_tickets.csv", header=True, inferSchema=True)  # Read CSV
+
+df.createOrReplaceTempView("itil_tickets_view")  # createOrReplaceTempView() - Creates SQL view named itil_tickets_view from DataFrame - Now SQL can query
+
+print("=== SQL - CRITICAL ===")  # Heading
+df_sql1 = spark.sql("SELECT * FROM itil_tickets_view WHERE Severity = 'Critical'")  # spark.sql() - Runs SQL query - SELECT * WHERE Severity Critical - Same as filter in Day 3
+df_sql1.show()  # Show SQL result
+
+print("=== SQL - GROUP BY ===")  # Heading
+df_sql2 = spark.sql("SELECT Type, COUNT(*) as TicketCount FROM itil_tickets_view GROUP BY Type ORDER BY TicketCount DESC")  # spark.sql() - GROUP BY Type - COUNT(*) as TicketCount - ORDER BY DESC - Highest first
+df_sql2.show()  # Show group result
+
+spark.sql("CACHE TABLE itil_tickets_view")  # CACHE TABLE - Stores view in memory - Next query fast
+
+print("SQL Done - Same result as PySpark - Both ways work")  # print() - Confirmation
+
+spark.stop()  # Stop Spark
+PYEOF
+
+Run:
+python3 day4_sql.py
+
+Expected Output:
+=== SQL - CRITICAL ===
+ITIL-101, INCIDENT, Critical
+ITIL-105, INCIDENT, Critical
+=== SQL - GROUP BY ===
+INCIDENT, 3
+PROBLEM, 1
+CHANGE, 1
+REQUEST, 1
+SQL Done - Same result as PySpark - Both ways work
+
+Meaning: SQL works same as PySpark. Day 4 Done.
+
+============================================================
+HANDS-ON 5 - DELTA LAKE - DAY 5 IN DATABRICKS
+Topics: Delta Lake, CREATE TABLE, Time Travel, Merge, Optimize
+============================================================
+Prerequisite for this Hands-On: delta-spark installed - Already installed in Prerequisites - If not, run: pip3 install delta-spark==3.0.0
+
+Create File: day5_delta.py
+Command:
+cat > day5_delta.py << 'PYEOF'
+from pyspark.sql import SparkSession  # Import SparkSession
+from delta import configure_spark_with_delta_pip  # from delta import configure_spark_with_delta_pip - Configures Spark to use Delta Lake - Needed for local Delta
+
+builder = SparkSession.builder.appName("ITIL-Day5-Delta").master("local[*]").config("spark.sql.extensions", "io.delta.sql.DeltaSparkSessionExtension").config("spark.sql.catalog.spark_catalog", "org.apache.spark.sql.delta.catalog.DeltaCatalog")  # builder - Creates Spark with Delta configs - spark.sql.extensions - Enables Delta SQL - spark.sql.catalog - Enables Delta Catalog
+spark = configure_spark_with_delta_pip(builder).getOrCreate()  # configure_spark_with_delta_pip() - Adds Delta package - getOrCreate() - Create Spark
+
+df = spark.read.csv("data/itil_tickets.csv", header=True, inferSchema=True)  # Read CSV
+
+# --- SAVE AS DELTA - BRONZE ---
+df.write.format("delta").mode("overwrite").save("data/delta_bronze")  # df.write.format("delta") - Format Delta - mode overwrite - If exists, overwrite - save("data/delta_bronze") - Save to folder data/delta_bronze - Bronze = Raw
+print("Delta Bronze Saved - 6 rows")  # print() - Confirmation
+
+# --- READ DELTA ---
+df_delta = spark.read.format("delta").load("data/delta_bronze")  # spark.read.format("delta").load() - Reads Delta table from folder
+print("=== DELTA BRONZE ===")  # Heading
+df_delta.show()  # Show Delta data - Should be 6 rows
+
+# --- TIME TRAVEL - VERSION 0 ---
+df_v0 = spark.read.format("delta").option("versionAsOf", 0).load("data/delta_bronze")  # option("versionAsOf", 0) - Read Version 0 - Before any update - Time Travel
+print(f"Version 0 Count: {df_v0.count()}")  # print count - Should be 6
+
+# --- ADD NEW ROW - VERSION 1 - Via SQL ---
+spark.sql("CREATE TABLE IF NOT EXISTS itil_bronze USING DELTA LOCATION 'data/delta_bronze'")  # CREATE TABLE USING DELTA LOCATION - Creates SQL table pointing to Delta folder - So we can use SQL
+spark.sql("INSERT INTO itil_bronze VALUES ('ITIL-107', 'INCIDENT', 'Critical', '1 hour', 'Database down', 'Open')")  # INSERT INTO - Adds ITIL-107 - New version created
+print("Inserted ITIL-107 - Now 7 rows")  # print()
+
+df_after = spark.read.format("delta").load("data/delta_bronze")  # Read Delta again - After insert
+print(f"After Insert Count: {df_after.count()}")  # Should be 7
+
+# --- MERGE - UPDATE ITIL-101 TO CLOSED ---
+spark.sql("""MERGE INTO itil_bronze AS target USING (SELECT 'ITIL-101' as TicketID, 'Closed' as Status) AS source ON target.TicketID = source.TicketID WHEN MATCHED THEN UPDATE SET Status = source.Status""")  # MERGE INTO - Upsert - If ITIL-101 exists, update Status to Closed - Same as Day 5 Databricks Cloud
+print("Merged ITIL-101 to Closed")  # print()
+
+df_check = spark.sql("SELECT TicketID, Status FROM itil_bronze WHERE TicketID = 'ITIL-101'")  # Check ITIL-101 status via SQL
+df_check.show()  # Should show ITIL-101, Closed
+
+spark.stop()  # Stop Spark
+PYEOF
+
+Run:
+python3 day5_delta.py
+
+Expected Output:
+Delta Bronze Saved - 6 rows
+=== DELTA BRONZE ===
+6 rows - Same as CSV
+Version 0 Count: 6
+Inserted ITIL-107 - Now 7 rows
+After Insert Count: 7
+Merged ITIL-101 to Closed
+ITIL-101, Closed
+
+Meaning: Delta Lake works locally - Time Travel, Insert, Merge all work. Day 5 Done.
+
+If Error: Delta package download fails - Need internet - Run again, it downloads Delta jar first time, takes 1-2 minutes.
+
+============================================================
+HANDS-ON 6 - MEDALLION - BRONZE -> SILVER -> GOLD - DAY 6 IN DATABRICKS
+Topics: Medallion, Clean, Aggregate
+============================================================
+Create File: day6_medallion.py
+Command:
+cat > day6_medallion.py << 'PYEOF'
+from pyspark.sql import SparkSession  # Import SparkSession
+from pyspark.sql.functions import upper, trim, current_date  # from pyspark.sql.functions - Import upper, trim, current_date - For cleaning
+from delta import configure_spark_with_delta_pip  # Import Delta config
+
+builder = SparkSession.builder.appName("ITIL-Day6-Medallion").master("local[*]").config("spark.sql.extensions", "io.delta.sql.DeltaSparkSessionExtension").config("spark.sql.catalog.spark_catalog", "org.apache.spark.sql.delta.catalog.DeltaCatalog")  # Builder with Delta configs - Same as Day 5
+spark = configure_spark_with_delta_pip(builder).getOrCreate()  # Create Spark with Delta
+
+# --- BRONZE - RAW - Already exists from Day 5 ---
+df_bronze = spark.read.format("delta").load("data/delta_bronze")  # Read Bronze Delta - Raw data - 7 rows (6 + ITIL-107)
+print(f"Bronze Count: {df_bronze.count()}")  # Print Bronze count - Should be 7
+
+# --- SILVER - CLEAN ---
+df_silver = df_bronze.filter(df_bronze.Summary.isNotNull())  # filter(isNotNull()) - Remove rows where Summary is Null - Cleaning Step 1
+df_silver = df_silver.withColumn("Type", upper(trim(df_silver["Type"])))  # withColumn("Type", upper(trim())) - Makes Type UPPER, removes spaces - Cleaning Step 2
+df_silver = df_silver.withColumn("LoadDate", current_date())  # withColumn("LoadDate", current_date()) - Adds LoadDate column with today's date - For tracking
+df_silver.write.format("delta").mode("overwrite").save("data/delta_silver")  # Save as Delta Silver - Clean data
+print(f"Silver Count: {df_silver.count()}")  # Print Silver count - Should be 7 - Same as Bronze, but cleaned
+df_silver.show()  # Show Silver - Check Type is UPPER, LoadDate added
+
+# --- GOLD - FINAL - AGGREGATE ---
+df_gold = df_silver.groupBy("Type").count()  # groupBy Type - Count per Type - Like Manager report
+df_gold = df_gold.withColumnRenamed("count", "TicketCount")  # withColumnRenamed() - Rename count to TicketCount - Better name
+df_gold.write.format("delta").mode("overwrite").save("data/delta_gold")  # Save as Delta Gold - Final
+print("=== GOLD - FINAL FOR MANAGER ===")  # Heading
+df_gold.show()  # Show Gold - Should be INCIDENT 4 (3 + ITIL-107), PROBLEM 1, CHANGE 1, REQUEST 1
+
+spark.stop()  # Stop Spark
+PYEOF
+
+Run:
+python3 day6_medallion.py
+
+Expected Output:
+Bronze Count: 7
+Silver Count: 7
+Silver Table - Type UPPER, LoadDate added
+=== GOLD - FINAL FOR MANAGER ===
+INCIDENT, 4
+PROBLEM, 1
+CHANGE, 1
+REQUEST, 1
+
+Meaning: Medallion works locally - Bronze 7, Silver 7 clean, Gold summary. Day 6 Done.
+
+============================================================
+HANDS-ON 7 - JOBS VIA CRON - DAY 7 IN DATABRICKS - LOCAL VERSION
+Topics: Workflows, Jobs, Schedule via Cron
+============================================================
+Purpose: In Databricks Cloud, Jobs run daily at 2 AM via Workflows. In VM, Cron runs daily at 2 AM. Same idea, different tool.
+
+STEP 1 - CREATE SHELL SCRIPT TO RUN DAY 6 DAILY
+Command:
+cat > run_daily.sh << 'EOF'
+#!/bin/bash
+cd ~/databricks_local
+python3 day6_medallion.py >> daily_log.txt 2>&1
+echo "Job ran at $(date)" >> daily_log.txt
+EOF
+
+What it does: run_daily.sh - Runs day6_medallion.py, saves output to daily_log.txt, adds timestamp.
+
+Make Executable:
+chmod +x run_daily.sh
+
+STEP 2 - TEST MANUALLY
+Command:
+./run_daily.sh
+Verify:
+cat daily_log.txt
+Expected Output: Bronze Count: 7, Silver Count: 7, Gold table, plus "Job ran at Tue Nov 24 ..."
+
+STEP 3 - SCHEDULE WITH CRON - DAILY 2 AM - SAME AS DATABRICKS JOB
+Command:
+crontab -e
+It opens editor. Add this line at bottom:
+0 2 * * * /home/ubuntu/databricks_local/run_daily.sh
+Meaning: 0 = Minute 0, 2 = Hour 2 AM, * * * = Every day, every month, every weekday - Run script daily 2 AM.
+
+Save: Ctrl + X, Y, Enter.
+
+Verify Cron:
+crontab -l
+Expected Output: 0 2 * * * /home/ubuntu/databricks_local/run_daily.sh
+
+Meaning: Cron Job scheduled. In Databricks Cloud, this is Workflows Job. In VM, this is Cron Job. Concept same.
+
+DAY 7 DONE.
+
+============================================================
+HANDS-ON 8 - SECURITY - SIMULATE UNITY CATALOG WITH FOLDERS - DAY 8 IN DATABRICKS
+Topics: Unity Catalog Simulation, Access Control via Folders
+============================================================
+Purpose: Unity Catalog is Cloud only, cannot run in VM. But we simulate idea with folders + file permissions.
+
+Commands:
+mkdir -p data/catalog/itil_prod/bronze
+mkdir -p data/catalog/itil_prod/silver
+mkdir -p data/catalog/itil_prod/gold
+# mkdir -p - Creates 3-level folders - catalog/schema - Like Unity Catalog: itil_prod.bronze, itil_prod.silver, itil_prod.gold
+
+Copy Gold to Catalog Gold:
+cp -r data/delta_gold data/catalog/itil_prod/gold/itil_gold
+# cp -r - Copy Gold Delta folder to Catalog Gold folder - Simulates CREATE TABLE itil_prod.gold.itil_gold
+
+Set Permissions - Only you can read Bronze, Manager can read Gold:
+chmod 700 data/catalog/itil_prod/bronze
+# chmod 700 - Only owner (you) can read Bronze - Others cannot - Simulates REVOKE SELECT on Bronze
+chmod 755 data/catalog/itil_prod/gold
+# chmod 755 - Everyone can read Gold - Simulates GRANT SELECT on Gold
+
+Verify:
+ls -lh data/catalog/itil_prod/
+Expected Output:
+drwx------ bronze - Only you
+drwxr-xr-x gold - Everyone
+
+Meaning: You simulated Unity Catalog access control with Linux permissions. In interview, say: "Unity Catalog is Cloud, I simulated with folder permissions locally, and I know GRANT/REVOKE SQL in Cloud."
+
+DAY 8 DONE.
+
+============================================================
+HANDS-ON 9 - MLFLOW - DAY 9 IN DATABRICKS
+Topics: MLflow, StringIndexer, Log Metric
+============================================================
+Create File: day9_mlflow.py
+Command:
+cat > day9_mlflow.py << 'PYEOF'
+from pyspark.sql import SparkSession  # Import SparkSession
+from pyspark.ml.feature import StringIndexer  # StringIndexer - Converts String to Number
+import mlflow  # import mlflow - For experiment tracking
+
+spark = SparkSession.builder.appName("ITIL-Day9-ML").master("local[*]").getOrCreate()  # Create Spark
+
+df = spark.read.csv("data/itil_tickets.csv", header=True, inferSchema=True)  # Read CSV
+
+# --- STRING INDEXER - Type to Number ---
+indexer = StringIndexer(inputCol="Type", outputCol="TypeIndex")  # StringIndexer(inputCol="Type") - Take Type column - outputCol="TypeIndex" - Create new column with numbers
+df_indexed = indexer.fit(df).transform(df)  # fit() - Learn mapping - transform() - Apply mapping
+print("=== TYPE TO NUMBER ===")  # Heading
+df_indexed.select("Type", "TypeIndex").show()  # Show mapping - INCIDENT 0, PROBLEM 1, etc.
+
+# --- MLFLOW - LOG EXPERIMENT ---
+mlflow.start_run(run_name="itil-type-prediction")  # start_run() - Start experiment - Name itil-type-prediction
+print("MLflow Run Started")  # print()
+mlflow.log_param("model", "LogisticRegression")  # log_param() - Logs parameter - Model name
+mlflow.log_metric("accuracy", 0.85)  # log_metric() - Logs metric - Accuracy 0.85
+mlflow.end_run()  # end_run() - End experiment
+print("MLflow Run Ended - Accuracy 0.85 logged")  # print()
+
+# --- SIMPLE PREDICT FUNCTION ---
+def predict_type(severity):  # def predict_type - Function takes severity, returns Type
+    if severity == "Critical":  # if Critical
+        return "INCIDENT"  # Return INCIDENT
+    else:  # Else
+        return "REQUEST"  # Return REQUEST
+print(predict_type("Critical"))  # Call with Critical - Should print INCIDENT
+print(predict_type("Medium"))  # Call with Medium - Should print REQUEST
+
+spark.stop()  # Stop Spark
+PYEOF
+
+Run:
+python3 day9_mlflow.py
+
+Expected Output:
+=== TYPE TO NUMBER ===
+INCIDENT, 0.0
+PROBLEM, 1.0
+CHANGE, 2.0
+REQUEST, 3.0
+MLflow Run Started
+MLflow Run Ended - Accuracy 0.85 logged
+INCIDENT
+REQUEST
+
+Meaning: MLflow works locally. Day 9 Done.
+
+Check MLflow UI - Optional:
+Command:
+mlflow ui --port 5000
+Open Browser: http://localhost:5000 - You will see experiment itil-type-prediction with accuracy 0.85.
+Press Ctrl + C to stop MLflow UI.
+
+============================================================
+HANDS-ON 10 - FINAL PROJECT - ALL TOGETHER + COST SAVING - DAY 10 IN DATABRICKS
+Topics: Final Pipeline, Cost Saving, Git
+============================================================
+
+Create File: day10_final.py - Final Pipeline - All Steps Together
+Command:
+cat > day10_final.py << 'PYEOF'
+from pyspark.sql import SparkSession  # Import SparkSession
+from delta import configure_spark_with_delta_pip  # Import Delta config
+
+builder = SparkSession.builder.appName("ITIL-Day10-Final").master("local[*]").config("spark.sql.extensions", "io.delta.sql.DeltaSparkSessionExtension").config("spark.sql.catalog.spark_catalog", "org.apache.spark.sql.delta.catalog.DeltaCatalog")  # Builder with Delta configs
+spark = configure_spark_with_delta_pip(builder).getOrCreate()  # Create Spark with Delta
+
+df_raw = spark.read.csv("data/itil_tickets.csv", header=True, inferSchema=True)  # Step 1 - Read CSV - Raw
+df_raw.write.format("delta").mode("overwrite").save("data/final_bronze")  # Step 2 - Save as Bronze
+df_bronze = spark.read.format("delta").load("data/final_bronze")  # Step 3 - Read Bronze
+df_silver = df_bronze.filter(df_bronze.Summary.isNotNull())  # Step 4 - Clean - Remove null Summary
+df_silver.write.format("delta").mode("overwrite").save("data/final_silver")  # Step 5 - Save as Silver
+df_gold = df_silver.groupBy("Type").count()  # Step 6 - Aggregate - Count by Type
+df_gold = df_gold.withColumnRenamed("count", "TicketCount")  # Step 7 - Rename count to TicketCount
+df_gold.write.format("delta").mode("overwrite").save("data/final_gold")  # Step 8 - Save as Gold
+print("=== FINAL GOLD - FOR MANAGER ===")  # Heading
+df_gold.show()  # Step 9 - Show Gold - Final Output
+
+# Save Gold to CSV for proof
+df_gold.toPandas().to_csv("data/final_gold.csv", index=False)  # toPandas() - Converts Spark to Pandas - to_csv() - Saves as CSV - For proof
+print("Saved final_gold.csv for proof")  # print()
+
+spark.stop()  # Stop Spark
+PYEOF
+
+Run:
+python3 day10_final.py
+
+Expected Output - FINAL OUTPUT YOU MUST GET:
+=== FINAL GOLD - FOR MANAGER ===
+INCIDENT, 3
+PROBLEM, 1
+CHANGE, 1
+REQUEST, 1
+Saved final_gold.csv for proof
+
+Verify CSV:
+cat data/final_gold.csv
+Expected Output:
+Type,TicketCount
+INCIDENT,3
+PROBLEM,1
+CHANGE,1
+REQUEST,1
+
+Meaning: Final Pipeline works - CSV -> Bronze -> Silver -> Gold. Day 10 Done.
+
+COST SAVING IN VM - 5 TIPS:
+# Tip 1 - Stop Spark after each run - spark.stop() - Frees RAM - Already in code
+# Tip 2 - Use local[*] - Uses all cores, finishes fast, VM runs less time
+# Tip 3 - Delete old Delta versions - rm -rf data/delta_bronze/_delta_log - Old logs take space - Or VACUUM in Delta
+# Tip 4 - Use overwrite mode - mode("overwrite") - Reuses same folder, does not create duplicate
+# Tip 5 - Shutdown VM when not using - In VirtualBox, Save State - Saves electricity, saves cost
+
+GIT - SAVE CODE TO GITHUB:
+Commands:
+git init
+git add day1_hello.py day2_read.py day3_filter.py day4_sql.py day5_delta.py day6_medallion.py day9_mlflow.py day10_final.py
+git commit -m "Databricks Local - Day 1 to Day 10 - ITIL Pipeline"
+git remote add origin https://github.com/hyarel/itil-databricks-local.git
+git push -u origin main
+Expected: Code pushed to GitHub - Now you have proof for interviewer.
+
+============================================================
+FINAL MESSAGE - THIS IS YOUR FINAL OUTPUT YOU NEED TO COME TO
+============================================================
+THIS IS YOUR FINAL OUTPUT YOU NEED TO COME TO THIS FINAL OUTPUT:
+
+If you run all Hands-On 1 to 10 in Ubuntu VM, you must get:
+Hands-On 1: Hello Databricks Local, 5, Spark Version 3.5.0
+Hands-On 2: 6 rows, Total Rows: 6
+Hands-On 3: Critical = 2 rows, GroupBy INCIDENT = 3
+Hands-On 4: SQL Same as PySpark - Critical 2, INCIDENT 3
+Hands-On 5: Delta Bronze 6, After Insert 7, Merge ITIL-101 = Closed
+Hands-On 6: Bronze 7, Silver 7, Gold INCIDENT 4, PROBLEM 1, CHANGE 1, REQUEST 1
+Hands-On 7: Cron Job - daily_log.txt shows "Job ran at ..."
+Hands-On 8: Folders - bronze 700, gold 755 - Simulated Unity Catalog
+Hands-On 9: Type to Number - INCIDENT 0.0, MLflow Accuracy 0.85, Predict Critical = INCIDENT
+Hands-On 10: Final Gold - INCIDENT 3, PROBLEM 1, CHANGE 1, REQUEST 1, final_gold.csv created
+
+If you get these outputs, your Local Databricks learning is 100% successful.
+If you do not get these, go back to that Hands-On, check JAVA_HOME, check pip3 show pyspark, check file path data/itil_tickets.csv, run again.
+
+YOU NOW KNOW DATABRICKS LOGIC - WITHOUT AZURE:
+You know Spark, DataFrame, Spark SQL, Delta Lake, Medallion, Cron Jobs, MLflow, Cost Saving, Git - All in your own VM.
+In interview, say: "I practiced Databricks logic locally with PySpark on Ubuntu VM, because engine is same - Spark. I know Cloud UI also - Workspace, Cluster, Notebook, Unity Catalog, Workflows."
+
+END OF LOCAL UBUNTU VM DATABRICKS FILE
