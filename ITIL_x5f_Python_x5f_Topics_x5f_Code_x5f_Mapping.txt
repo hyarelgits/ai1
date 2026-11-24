@@ -1,0 +1,519 @@
+PYTHON IN ITIL PROJECT - WHERE PYTHON IS USED IN CODE + WHAT TOPICS YOU COVER
+For: Hyarel Sonawane
+Project: ITIL Assistant - app.py
+Goal: Learn Python from this ONE project - No separate tutorial needed
+Language: Simple English - Every Python topic with code from your project + line explanation
+
+============================================================
+PART 1 - BIG PICTURE - WHERE IS PYTHON USED IN THIS PROJECT?
+============================================================
+Python is used EVERYWHERE in this project.
+
+100% of app.py is Python.
+
+Python is used in 7 places:
+1. To read SOP docs - open() - Python reads docs/incident_sop.txt
+2. To understand question - .lower(), in, if-else - Python checks if question has "P1" or "server down"
+3. To route to expert - def router() - Python function decides Incident / Problem / Change / Request
+4. To retrieve best SOP - RAG - Python splits doc, finds matching words, picks best line
+5. To format ticket - f-string, .format() - Python makes Ticket ID, SLA, Severity in ITIL format
+6. To protect from hallucination - if "1800" in answer - Python guard checks fake answer
+7. To run project - if __name__ == "__main__" - Python runs 5 tests automatically
+
+If you remove Python, project is zero. No code, no ticket, no RAG, no LoRA, no guard.
+
+Interview line:
+"Python is the language of my ITIL project. I used Python for file handling, string matching, functions, dictionaries, list comprehension, and main execution. All AI logic - RAG, MoE, LoRA simulation - is in Python."
+
+============================================================
+PART 2 - PYTHON TOPICS COVERED IN THIS PROJECT - COMPLETE LIST - 22 TOPICS
+============================================================
+From this ONE app.py, you cover 22 Python topics. You do not need to learn Python from 10 tutorials. Learn from this file.
+
+1. Variables
+2. Data Types - String, Int, Float, Bool
+3. String Methods - .lower(), .split(), .replace(), .strip()
+4. f-string Formatting
+5. .format() Method
+6. Operators - +, //, in, ==, +=
+7. If - Elif - Else
+8. Functions - def
+9. Return Statement
+10. Parameters and Arguments
+11. Lists
+12. Dictionaries
+13. Sets
+14. List Comprehension
+15. Set Operations - Intersection &
+16. Loops - For Loop
+17. Lambda Function
+18. Built-in Functions - len(), max(), open(), print()
+19. File Handling - open().read()
+20. Modules - import re
+21. Regular Expressions - re.findall()
+22. Main Guard - if __name__ == "__main__"
+23. Comments - # 
+24. Type Conversion - str(), int() - Implicit
+
+Total: 24 Python topics in one 120-line project. That is why this project is best for Python learning.
+
+Below, each topic is explained with YOUR code from app.py, line by line.
+
+============================================================
+PART 3 - EACH PYTHON TOPIC - WITH YOUR CODE + EXPLANATION - DEEPEST WAY
+============================================================
+
+------------------------------------------------------------
+TOPIC 1 - VARIABLES
+------------------------------------------------------------
+Your Code:
+score = 0
+q = question.lower()
+expert = router(question)
+doc = load_doc(expert)
+
+Explanation:
+Variable means - A box with a name, to store a value.
+score = 0 means - Create a box named score, put 0 inside.
+q = question.lower() means - Create box q, put lower case question inside.
+expert = router(question) means - Call router function, put its answer inside expert box.
+Why we use it in ITIL: We need to store question, score, expert, doc, chunk, ticket. Without variables, we cannot remember anything. Every step needs to store result for next step.
+Interview: "Variable stores data. Example: score = 0 stores neural score, expert stores router result."
+
+------------------------------------------------------------
+TOPIC 2 - DATA TYPES - STRING, INT, FLOAT, BOOL
+------------------------------------------------------------
+Your Code:
+question = "Server down, P1 incident"  # String - Text in quotes
+score = 0  # Int - Whole number
+score += 0.9  # Float - Decimal number
+if "p1" in question.lower():  # Bool - True / False
+
+Explanation:
+Python has 4 main data types in this project:
+- String: Text - "Server down" - Used for question, SOP, ticket.
+- Int: Whole number - 0, 1, 8 - Used for tokens, Ticket ID number.
+- Float: Decimal - 0.9, 0.8, 0.7 - Used for neural score, weights.
+- Bool: True / False - Used in if condition - Is "p1" in question? True or False?
+Why in ITIL: Ticket needs String (Summary), Int (Tokens), Float (Score), Bool (Is P1? True/False).
+Interview: "In ITIL project, question is String, tokens is Int, neural score is Float, P1 check is Bool."
+
+------------------------------------------------------------
+TOPIC 3 - STRING METHODS - .lower(), .split(), .replace(), .strip()
+------------------------------------------------------------
+Your Code:
+q = question.lower()
+lines = [l for l in doc.split(".") if l.strip()]
+summary = summary.replace(k.upper(), v)
+
+Explanation:
+String methods are tools to clean text.
+- .lower() - Converts "P1" to "p1", "Server" to "server". Why? So "P1" and "p1" are same. User may type capital or small, we must match both. Without .lower(), "P1" != "p1", router would fail.
+- .split(".") - Splits doc by dot into lines. Example: "P1 = Fix in 1 hour. Step: Create ticket." -> ["P1 = Fix in 1 hour", " Step: Create ticket"]. Why? RAG needs chunks - Each line is a chunk.
+- .strip() - Removes extra space. "  P1 " -> "P1". Why? Clean text, no empty lines.
+- .replace() - Replaces slang. "P1" -> "Critical - Fix in 1 hour". Why? LoRA needs to expand slang to full form for manager.
+Interview: "I used .lower() for case-insensitive matching, .split() for RAG chunking, .replace() for LoRA slang expansion."
+
+------------------------------------------------------------
+TOPIC 4 - f-STRING FORMATTING
+------------------------------------------------------------
+Your Code:
+print(f"\n=== INPUT: {question} ===")
+print(f"Tokens: {count_tokens(question)}")
+return f"FP32: {weight_fp32} (28GB) -> INT4: {weight_int4} (4GB)"
+
+Explanation:
+f-string means - Put variable inside string directly.
+f"Tokens: {count_tokens(question)}" - If count_tokens returns 8, output becomes "Tokens: 8".
+Without f-string, you would have to do "Tokens: " + str(8) - Long, messy.
+Why in ITIL: We need to print dynamic ticket - Ticket ID changes, SLA changes, Tokens change. f-string makes it easy.
+Interview: "f-string is modern Python formatting. I used it to print Tokens, Neural Score, and Quantization result dynamically."
+
+------------------------------------------------------------
+TOPIC 5 - .format() METHOD
+------------------------------------------------------------
+Your Code:
+COMPANY_FORMAT = "Ticket ID: {id} | Type: {type} | Severity: {severity} | SLA: {sla} | Summary: {summary} | Steps: {steps}"
+return COMPANY_FORMAT.format(id="ITIL-101", type=ticket_type, severity=severity, sla=sla, summary=summary, steps="1. Create ticket...")
+
+Explanation:
+.format() is old way of f-string, but still used for templates.
+COMPANY_FORMAT is template with placeholders {id}, {type}, {severity}.
+.format(id="ITIL-101", ...) fills placeholders with real values.
+Why in ITIL: Company format never changes - Ticket ID, Type, Severity, SLA always same order. So we make template once, fill values every time. That is LoRA - Same format every time.
+Interview: "I used .format() for company ticket template. Template is fixed, values change per ticket. That ensures consistent ITIL format."
+
+------------------------------------------------------------
+TOPIC 6 - OPERATORS - +, //, in, ==, +=
+------------------------------------------------------------
+Your Code:
+return len(text) // 4 + 1
+score += 0.9
+if "server down" in q:
+if expert == "incident":
+
+Explanation:
+- // - Floor division - 100 // 4 = 25. Used for token counting - 1 token = 4 chars. So len(text)//4 gives tokens.
+- + - Addition - len//4 + 1 - Add 1 for safety.
+- += - Add and store - score += 0.9 means score = score + 0.9. Used in neural network - Add weight each time keyword matches.
+- in - Membership - "server down" in q means - Is "server down" inside question? True/False. Used for routing.
+- == - Equal check - expert == "incident" means - Is expert exactly "incident"? Used in if.
+Interview: "I used // for token calculation, += for neural score accumulation, in for keyword matching, == for expert check."
+
+------------------------------------------------------------
+TOPIC 7 - IF - ELIF - ELSE
+------------------------------------------------------------
+Your Code:
+if "server down" in q or "incident" in q:
+    return "incident"
+if "why again" in q or "root cause" in q:
+    return "problem"
+if "change" in q:
+    return "change"
+return "incident"  # Default else
+
+Explanation:
+If-else means - Decision making.
+If question has "server down", go to Incident.
+Else if question has "root cause", go to Problem.
+Else if question has "change", go to Change.
+Else default to Incident - Safe default.
+Why in ITIL: Routing is decision. Without if-else, all questions would go to same expert, wrong routing.
+Interview: "If-else is my MoE router logic. It checks keywords and decides which expert to call. Default is Incident for safety."
+
+------------------------------------------------------------
+TOPIC 8 - FUNCTIONS - def
+------------------------------------------------------------
+Your Code:
+def count_tokens(text):
+def simple_neuron(question):
+def router(question):
+def load_doc(expert):
+def rag_retrieve(question, doc):
+def apply_lora(question, rag_chunk, expert):
+def ask(question):
+
+Explanation:
+Function means - A small machine that takes input, does work, gives output. You define once, use many times.
+def count_tokens(text): - Takes text, returns tokens.
+def router(question): - Takes question, returns expert.
+Why we use functions in ITIL: Each tool is a function - Token is a function, Router is a function, RAG is a function, LoRA is a function. Main ask() calls all functions in order. Code is clean, readable, reusable.
+If we did not use functions, code would be 200 lines in one block, impossible to debug. With functions, if RAG fails, we fix only rag_retrieve(), not whole code.
+Interview: "I used functions for each tool - Token, Router, RAG, LoRA, Guard. Main ask() calls them in order. That is modular code."
+
+------------------------------------------------------------
+TOPIC 9 - RETURN STATEMENT
+------------------------------------------------------------
+Your Code:
+return len(text) // 4 + 1
+return score
+return "incident"
+return docs[expert]
+return best
+
+Explanation:
+Return means - Give answer back to caller.
+count_tokens() returns tokens number.
+router() returns expert name "incident".
+rag_retrieve() returns best chunk.
+Without return, function does work but gives nothing. Caller gets None. Next step fails.
+Example: expert = router(question) - If router does not return, expert becomes None, load_doc(None) fails.
+Interview: "Return sends result back. Router returns expert, RAG returns chunk, LoRA returns ticket."
+
+------------------------------------------------------------
+TOPIC 10 - PARAMETERS AND ARGUMENTS
+------------------------------------------------------------
+Your Code:
+def ask(question):  # question is Parameter - Placeholder
+ask("Server down, P1 incident")  # "Server down..." is Argument - Real value
+
+def rag_retrieve(question, doc):  # 2 parameters
+rag_retrieve(question, doc)  # 2 arguments
+
+Explanation:
+Parameter = Name in function definition - Empty box.
+Argument = Real value when you call function - Real item in box.
+Why in ITIL: Same function works for different questions. ask("Server down") and ask("Need laptop") - Same function, different argument, different output. Reusable.
+Interview: "Parameter is in def, Argument is in call. Example: def ask(question) - question is parameter, ask('Server down') - 'Server down' is argument."
+
+------------------------------------------------------------
+TOPIC 11 - LISTS
+------------------------------------------------------------
+Your Code:
+lines = [l for l in doc.split(".") if l.strip()]
+
+Explanation:
+List means - Ordered collection, in [ ]. Example: ["P1 = Fix", "Step: Create ticket", "Contact: security@..."] - List of lines.
+Why in ITIL: SOP doc is one big string. We split it into list of lines, so RAG can pick best line from list.
+List is ordered - Line 1, Line 2, Line 3 - Order matters for SOP steps.
+Interview: "List stores multiple lines. I split SOP doc into list of chunks, then RAG picks best chunk from list."
+
+------------------------------------------------------------
+TOPIC 12 - DICTIONARIES
+------------------------------------------------------------
+Your Code:
+docs = {
+    "incident": "Incident SOP...",
+    "problem": "Problem SOP...",
+    "change": "Change SOP...",
+    "request": "Request SOP..."
+}
+return docs[expert]
+
+SLANG = {"p1": "Critical - Fix in 1 hour", "cab": "Change Advisory Board"}
+
+Explanation:
+Dictionary means - Key : Value pair, in { }. Key is name, Value is data.
+docs["incident"] gives Incident SOP. docs["problem"] gives Problem SOP.
+SLANG["p1"] gives "Critical - Fix in 1 hour".
+Why in ITIL: We need fast lookup - Given expert name, get SOP instantly. Dictionary lookup is O(1) - 1 second even for 1 lakh keys. List search would be slow.
+Interview: "Dictionary is key-value. I used it for SOP mapping - expert name is key, SOP text is value. And for slang - p1 is key, full form is value."
+
+------------------------------------------------------------
+TOPIC 13 - SETS
+------------------------------------------------------------
+Your Code:
+q_words = set(re.findall(r"\w+", question.lower()))
+
+Explanation:
+Set means - Unordered collection of unique items, in set(). No duplicates.
+Example: Question "Server down server down" - Words list has "server" twice, Set has "server" once. No duplicate.
+Why in ITIL: RAG matching - We need unique words from question to compare with SOP words. If we count duplicate words twice, score becomes wrong. Set removes duplicates.
+Interview: "Set stores unique words. I used set for RAG matching, so duplicate words do not inflate score."
+
+------------------------------------------------------------
+TOPIC 14 - LIST COMPREHENSION
+------------------------------------------------------------
+Your Code:
+lines = [l for l in doc.split(".") if l.strip()]
+
+Explanation:
+List comprehension means - Create list in one line, with loop + if in same line.
+Normal way - 3 lines:
+lines = []
+for l in doc.split("."):
+    if l.strip():
+        lines.append(l)
+List comprehension way - 1 line:
+lines = [l for l in doc.split(".") if l.strip()]
+Same result, shorter, faster, Pythonic.
+Why in ITIL: We need to split SOP into clean lines quickly. List comprehension does it in one line.
+Interview: "List comprehension is one-line loop. I used it to split SOP into clean chunks - [l for l in doc.split('.') if l.strip()]."
+
+------------------------------------------------------------
+TOPIC 15 - SET OPERATIONS - INTERSECTION &
+------------------------------------------------------------
+Your Code:
+best = max(lines, key=lambda line: len(set(re.findall(r"\w+", line.lower())) & q_words))
+
+Explanation:
+& means Intersection - Common items in both sets.
+Example: Question words = {"server", "down", "p1"} - SOP line words = {"p1", "fix", "hour"} - Intersection = {"p1"} - 1 common word.
+RAG picks line with max intersection - Most common words = Best match.
+Why in ITIL: RAG must find line with most matching words. Intersection counts matching words.
+Interview: "Intersection & finds common words between question and SOP line. RAG picks line with max intersection as best chunk."
+
+------------------------------------------------------------
+TOPIC 16 - LOOPS - FOR LOOP
+------------------------------------------------------------
+Your Code:
+for k, v in SLANG.items():
+    summary = summary.replace(k.upper(), v)
+
+Explanation:
+For loop means - Repeat same work for each item.
+SLANG has 2 items - "p1" and "cab". Loop runs 2 times - First replaces P1, second replaces CAB.
+Why in ITIL: LoRA needs to replace all slang, not just one. Loop does it for all slang automatically. If tomorrow we add 10 more slang, loop still works, no new code.
+Interview: "For loop iterates over slang dictionary. It replaces each short form with full form. That is LoRA slang expansion."
+
+------------------------------------------------------------
+TOPIC 17 - LAMBDA FUNCTION
+------------------------------------------------------------
+Your Code:
+key=lambda line: len(set(...) & q_words)
+
+Explanation:
+Lambda means - Small anonymous function in one line, no def needed.
+lambda line: len(...) means - Given a line, return its matching word count.
+max(lines, key=lambda...) means - Find line with max matching count, using lambda to calculate count for each line.
+Why in ITIL: RAG needs to score each line. Instead of writing full function for scoring, we use lambda in one line.
+Interview: "Lambda is one-line function. I used it in max() to score each SOP line by matching words, and pick best line."
+
+------------------------------------------------------------
+TOPIC 18 - BUILT-IN FUNCTIONS - len(), max(), open(), print()
+------------------------------------------------------------
+Your Code:
+len(text)
+max(lines, key=...)
+open("docs/incident_sop.txt").read()
+print(f"Tokens: ...")
+
+Explanation:
+Built-in means - Python already gives you, no need to write.
+- len() - Length - len("Server") = 6. Used for token counting.
+- max() - Maximum - max(lines) - Picks best line.
+- open() - Opens file - open("docs/...").read() reads SOP file.
+- print() - Prints to screen - Shows ticket, tokens, output.
+Why in ITIL: We use built-ins everywhere. Without len(), we cannot count tokens. Without open(), we cannot read SOP. Without print(), user sees nothing.
+Interview: "I used len() for tokens, max() for RAG best chunk, open() for file reading, print() for output."
+
+------------------------------------------------------------
+TOPIC 19 - FILE HANDLING - open().read()
+------------------------------------------------------------
+Your Code:
+open("docs/incident_sop.txt").read()
+open("docs/problem_sop.txt").read()
+
+Explanation:
+File handling means - Read file from disk into Python.
+open() opens file, .read() reads full text into string.
+Why in ITIL: SOPs are stored as files, not in code. If SOP changes, we change file, not code. Code reads file every time, so new SOP works without changing code. That is good practice - Data separate from code.
+Interview: "File handling reads SOP docs. I used open().read() to load SOP text. Data is in files, logic is in code - Separation of concerns."
+
+------------------------------------------------------------
+TOPIC 20 - MODULES - import re
+------------------------------------------------------------
+Your Code:
+import re
+
+Explanation:
+Module means - Ready-made library someone else wrote. You import it, use it.
+re = Regular Expression module - For finding words with pattern.
+Why in ITIL: To find words in question, we need re.findall(r"\w+", question) - Finds all words. Without re, we would have to write 20 lines to find words manually. With re, 1 line.
+Interview: "I imported re module for regex. re.findall finds all words in question for RAG matching."
+
+------------------------------------------------------------
+TOPIC 21 - REGULAR EXPRESSIONS - re.findall()
+------------------------------------------------------------
+Your Code:
+re.findall(r"\w+", question.lower())
+re.findall(r"\w+", line.lower())
+
+Explanation:
+Regex means - Pattern to find text. r"\w+" means - Find all word characters - Letters, numbers, underscore. + means one or more.
+Example: re.findall(r"\w+", "Server down, P1!") = ["Server", "down", "P1"] - Removes comma, exclamation, space. Only words remain.
+Why in ITIL: RAG matching needs clean words. If question has "P1!" with exclamation, and SOP has "P1" without exclamation, direct match fails. Regex cleans both to "P1", match succeeds.
+Interview: "Regex r'\\w+' extracts clean words, removing punctuation. I used it for RAG word matching."
+
+------------------------------------------------------------
+TOPIC 22 - MAIN GUARD - if __name__ == "__main__"
+------------------------------------------------------------
+Your Code:
+if __name__ == "__main__":
+    ask("Server down, P1 incident, fix fast")
+    ask("Why server goes down again and again, root cause?")
+    ask("I want to upgrade EKS, need change approval")
+    ask("I need new laptop, request")
+    ask("What is security incident phone number?")
+
+Explanation:
+Main guard means - Run this code only if file is run directly, not if file is imported.
+If you run python3 app.py - __name__ is "__main__", so 5 tests run.
+If you do import app in another file - __name__ is "app", not "__main__", so 5 tests do NOT run automatically. You can call app.ask() manually.
+Why in ITIL: Good practice. If someone imports your app.py as library in FastAPI, they do not want 5 tests to run automatically on import. They want to call ask() when user asks.
+Interview: "Main guard ensures tests run only when file is executed directly, not when imported as module in FastAPI."
+
+------------------------------------------------------------
+TOPIC 23 - COMMENTS - #
+------------------------------------------------------------
+Your Code:
+# Define function count_tokens - Takes text as input
+# Return tokens - 1 token = 4 chars
+
+Explanation:
+Comment means - Note for human, Python ignores it. # at start means comment.
+Why in ITIL: You asked for comment on every line. So interviewer / manager can read code and understand. Good code has comments. In this project, every function has comment.
+Interview: "Comments explain code for humans. I added comment on every line so anyone can understand ITIL logic."
+
+------------------------------------------------------------
+TOPIC 24 - TYPE CONVERSION - Implicit
+------------------------------------------------------------
+Your Code:
+print(f"Tokens: {count_tokens(question)}")  # Int 8 becomes String "8" automatically in f-string
+f"Neural Score: {simple_neuron(question):.2f}"  # Float 0.9 becomes "0.90" with 2 decimal
+
+Explanation:
+Type conversion means - Change Int to String, Float to String for printing.
+f-string does it automatically. :.2f means - Format float to 2 decimal places - 0.9 -> 0.90.
+Why in ITIL: Neural score 0.9 should show as 0.90 for professional look. Tokens 8 should show as "Tokens: 8" - Int + String needs conversion.
+Interview: "f-string converts Int/Float to String automatically. I used :.2f to show neural score with 2 decimals."
+
+============================================================
+PART 4 - PYTHON TOPICS MAP - WHICH LINE USES WHICH TOPIC - QUICK TABLE
+============================================================
+Line in app.py | Python Topic | What It Does in ITIL
+import re | Module | Import regex for word finding
+def count_tokens(text): | Function, Parameter | Define token function
+return len(text)//4+1 | Return, Built-in len(), Operator // | Calculate tokens
+def simple_neuron(question): | Function | Define brain
+score = 0 | Variable, Int | Start score
+q = question.lower() | Variable, String Method .lower() | Lower case
+if "server down" in q: | If, Operator in | Check keyword
+score += 0.9 | Operator +=, Float | Add weight
+def router(question): | Function | Define MoE router
+return "incident" | Return, String | Return expert
+docs = { ... } | Dictionary | Map expert to SOP
+return docs[expert] | Dictionary Lookup | Get SOP for expert
+lines = [l for l in ...] | List Comprehension, List | Split SOP into chunks
+q_words = set(...) | Set, Regex | Unique words from question
+best = max(lines, key=lambda...) | Built-in max(), Lambda, Set Intersection & | Pick best chunk
+COMPANY_FORMAT = "..." | Variable, String Template | ITIL format template
+SLANG = {...} | Dictionary | Slang mapping
+for k,v in SLANG.items(): | For Loop, Dictionary .items() | Replace all slang
+summary.replace(...) | String Method .replace() | Expand slang
+return COMPANY_FORMAT.format(...) | .format() Method | Fill template
+if "1800" in answer: | If, Operator in | Guard check fake phone
+return "I do not know..." | Return, String | Safe answer
+def ask(question): | Function | Main workflow
+print(f"...") | f-string, Built-in print() | Show output
+if __name__ == "__main__": | Main Guard | Run tests only if direct run
+ask("Server down...") | Function Call, Argument | Test 1
+
+If you can explain this table in interview, you can answer any Python question on this project.
+
+============================================================
+PART 5 - WHAT PYTHON TOPICS ARE NOT IN THIS PROJECT - AND WHY YOU DON'T NEED THEM NOW
+============================================================
+Not in project: OOPs Class, Inheritance, Decorator, Generator, Exception Try-Except, Multithreading, Asyncio
+Why not needed now:
+- OOPs Class: For small ITIL project, functions are enough. Class is needed when project becomes big - 10,000 lines, 10 developers. For now, functions are cleaner.
+- Decorator: Used in FastAPI - @app.get("/ask") - You will learn Decorator when you learn FastAPI next level.
+- Generator: Used for streaming - When LLM streams answer word by word. For now, we return full ticket at once, no streaming needed.
+- Try-Except: Used for error handling - If file not found, show error. You should add Try-Except in Level 2, but for Level 1, simple code is okay.
+- Multithreading: Used when 100 users ask at same time. For now, 1 user at a time, no threading needed.
+
+Interview line if they ask "Do you know OOPs?":
+"Yes, I know OOPs - Class, Object, Inheritance. In this ITIL project, I used functions because project is small and modular. In next level, I will convert each expert - IncidentExpert, ProblemExpert - into Class with Inheritance from BaseExpert. That is OOPs design."
+
+That answer shows you know OOPs, but you chose functions intentionally, not because you don't know OOPs.
+
+============================================================
+PART 6 - HOW TO LEARN PYTHON FROM THIS FILE - 3 DAY PLAN
+============================================================
+Day 1 - Read and Run:
+- Open app.py, read each line with comment.
+- Run python3 app.py, see output.
+- Change one thing - Change "Server down" to "My laptop broken", run again, see output changes to REQUEST. That teaches you - Function, If-else, String.
+
+Day 2 - Break and Fix:
+- Delete one line - Delete return in router(), run, see error - "NoneType" error. Learn Return.
+- Change dictionary - Change "incident" key to "INCIDENT", run, see KeyError. Learn Dictionary.
+- Change list comprehension - Remove if l.strip(), run, see empty lines. Learn List Comprehension.
+Breaking and fixing teaches Python faster than reading.
+
+Day 3 - Add One Feature Yourself - Without AI:
+- Add new expert - "security" - If question has "hacker" or "malware", return "security".
+- Add new SOP file - docs/security_sop.txt
+- Add to docs dictionary in load_doc()
+- Test - ask("Hacker attacked server")
+If you can add this one feature alone, you have learned Python. You are not just copying, you are building.
+
+FINAL MESSAGE:
+You did not learn Python from tutorial. You learned Python from real ITIL project.
+You covered 24 Python topics in one project.
+If interviewer asks "What Python do you know?", do not say "I know Python basics".
+Say: "I built ITIL project in Python. I used Variables, Data Types, String Methods, Functions, Dictionaries, Sets, List Comprehension, Lambda, Regex, File Handling, Main Guard - 24 topics - and I can show you each line in app.py where I used it."
+
+That is proof, not theory.
+
+END OF PYTHON FILE

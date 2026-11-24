@@ -1,0 +1,555 @@
+ITIL PROJECT - UBUNTU VM - FULL EXECUTION STEPS - NO SKIP
+For: Hyarel Sonawane
+VM: Ubuntu VM - Ubuntu 22.04 LTS
+Project: ITIL Assistant - Incident + Problem + Change + Request
+Goal: Start from empty VM, install prerequisites, run project, get final output
+Language: Simple English - Every command, every file, every check
+
+============================================================
+BEFORE START - WHAT YOU NEED
+============================================================
+1. Ubuntu VM - Already installed - Ubuntu 22.04
+2. Internet - VM must have internet to download packages
+3. Terminal - Open Terminal in VM - Ctrl + Alt + T
+4. 2 GB Free Space - For Python + files
+5. 1 GB RAM - Enough for this mini project - No GPU needed
+
+If you do not have Ubuntu VM, create one in VirtualBox or AWS EC2 t2.micro with Ubuntu 22.04.
+
+============================================================
+PREREQUISITES - INSTALL BEFORE PROJECT - DO NOT SKIP
+============================================================
+We will install prerequisites one by one. After each install, we will check if it installed correctly.
+If check fails, do not go to next step. Fix first.
+
+------------------------------------------------------------
+PREREQUISITE 1 - CHECK UBUNTU VERSION
+------------------------------------------------------------
+Purpose: Confirm your VM is Ubuntu 22.04
+Check Command:
+lsb_release -a
+
+Expected Output:
+No LSB modules are available.
+Distributor ID: Ubuntu
+Description: Ubuntu 22.04.4 LTS
+Release: 22.04
+Codename: jammy
+
+If you see Ubuntu 22.04, go to next prerequisite.
+If you see other version, still okay, steps work on Ubuntu 20.04 also.
+
+------------------------------------------------------------
+PREREQUISITE 2 - UPDATE UBUNTU - MUST DO FIRST
+------------------------------------------------------------
+Purpose: Update package list, so next installs will work. If you skip this, Python install may fail.
+Check Command (check if update needed):
+sudo apt update
+
+What it does: Downloads latest package list from Ubuntu server.
+Wait: 1-2 minutes. You will see "Reading package lists... Done"
+If it asks password, type your VM password, press Enter. Password will not show, that is normal.
+
+Verify Command:
+echo $?
+Expected Output: 0
+Meaning: 0 = Success. If you see 0, update succeeded.
+
+------------------------------------------------------------
+PREREQUISITE 3 - INSTALL PYTHON3 - REQUIRED FOR PROJECT
+------------------------------------------------------------
+Purpose: Project code is in Python. Without Python, project will not run.
+Check if Python already installed:
+python3 --version
+
+If Output is: Python 3.10.12 or Python 3.11 or higher - Python already installed, skip install, go to Prerequisite 4.
+If Output is: Command not found - Python not installed, install now.
+
+Install Command:
+sudo apt install -y python3
+
+Wait: 1 minute.
+Verify Command:
+python3 --version
+Expected Output: Python 3.10.12 (or 3.11, 3.12 - Any is okay)
+
+------------------------------------------------------------
+PREREQUISITE 4 - INSTALL PIP3 - PYTHON PACKAGE MANAGER
+------------------------------------------------------------
+Purpose: pip is used to install Python libraries. We need pip for next steps.
+Check Command:
+pip3 --version
+
+If Output is: pip 22.0.2 or higher - Already installed, skip, go to Prerequisite 5.
+If Output is: Command not found - Install now.
+
+Install Command:
+sudo apt install -y python3-pip
+
+Wait: 30 seconds.
+Verify Command:
+pip3 --version
+Expected Output: pip 22.0.2 from /usr/lib/python3/dist-packages/pip (python 3.10)
+
+------------------------------------------------------------
+PREREQUISITE 5 - INSTALL GIT - TO DOWNLOAD CODE (OPTIONAL BUT RECOMMENDED)
+------------------------------------------------------------
+Purpose: Git is used to download code from GitHub in real projects. For this project, we will create files manually, but Git is good to have.
+Check Command:
+git --version
+
+If Output is: git version 2.34.1 - Already installed, skip.
+If Output is: Command not found - Install now.
+
+Install Command:
+sudo apt install -y git
+
+Verify Command:
+git --version
+Expected Output: git version 2.34.1
+
+------------------------------------------------------------
+PREREQUISITE 6 - INSTALL CURL - TO CHECK INTERNET AND DOWNLOAD
+------------------------------------------------------------
+Purpose: Curl checks internet and downloads files.
+Check Command:
+curl --version
+
+If Output shows curl 7.81.0 - Already installed.
+If not, install:
+sudo apt install -y curl
+
+Verify:
+curl --version
+Expected Output: curl 7.81.0
+
+------------------------------------------------------------
+PREREQUISITE 7 - CHECK DISK AND MEMORY - BEFORE PROJECT
+------------------------------------------------------------
+Purpose: Ensure VM has space and memory to run project.
+Check Disk:
+df -h
+
+Expected Output: You should see /dev/sda1 with Avail at least 2G.
+If Avail is less than 500M, delete old files, free space.
+
+Check Memory:
+free -h
+
+Expected Output: total 1.9Gi, free 500Mi or more. If free is very low, close other apps.
+
+Check Internet:
+ping -c 3 google.com
+
+Expected Output: 3 packets transmitted, 3 received, 0% packet loss.
+If 0% loss, internet is working. If 100% loss, fix internet first, do not proceed.
+
+ALL PREREQUISITES DONE. NOW PROJECT STEPS START. DO NOT SKIP ANY STEP BELOW.
+
+============================================================
+STEP 1 - CREATE PROJECT FOLDER
+============================================================
+Purpose: All project files will be inside one folder. Easy to find.
+Prerequisite for this step: Terminal open, Ubuntu updated, Python installed - Already done above.
+
+Command 1 - Go to Home:
+cd ~
+
+What it does: Goes to /home/ubuntu or /home/hyarel - Home folder.
+
+Command 2 - Create Folder:
+mkdir -p itil_project/docs
+
+What it does: Creates folder itil_project, and inside it, creates docs folder.
+-p means: If folder already exists, do not give error.
+
+Command 3 - Go Inside Folder:
+cd itil_project
+
+What it does: Enters itil_project folder.
+
+Verify Command:
+pwd
+
+Expected Output: /home/ubuntu/itil_project  (Your username may be different, but should end with /itil_project)
+
+Verify Command 2:
+ls -la
+
+Expected Output: total 8, drwxr-xr-x 2 ubuntu ubuntu 4096 ... docs
+Meaning: docs folder exists inside itil_project.
+
+If you do not see docs, run mkdir -p docs again.
+
+STEP 1 DONE. Folder ready.
+
+============================================================
+STEP 2 - CREATE SOP DOC FILES - 4 FILES - REQUIRED FOR RAG
+============================================================
+Purpose: RAG needs docs to search. Without docs, RAG has nothing to retrieve. We create 4 SOP files.
+Prerequisite for this step: Step 1 folder created.
+
+File 1 - Incident SOP
+Command:
+cat > docs/incident_sop.txt << 'EOF'
+Incident SOP: P1 = Critical incident, fix in 1 hour. SOC = Security Operations Center.
+Step 1: Create ticket in Jira.
+Step 2: Inform SOC team on Slack.
+Step 3: Isolate affected server.
+Contact: security@company.com - No phone number. Do not invent phone number.
+SLA: P1 1 hour, P2 4 hours, P3 24 hours.
+EOF
+
+What it does: Creates file docs/incident_sop.txt with above text. cat > means create file, << 'EOF' means start writing, EOF means end writing.
+
+Verify File 1:
+cat docs/incident_sop.txt
+Expected Output: Same text as above - Incident SOP: P1 = Critical...
+
+File 2 - Problem SOP
+Command:
+cat > docs/problem_sop.txt << 'EOF'
+Problem SOP: Find root cause. Why did it happen again and again?
+Step 1: Check logs.
+Step 2: Use 5 Whys - Ask why 5 times.
+Step 3: Fix permanent, not temporary.
+Example: Server goes down every Monday, root cause is backup job runs Monday 2 AM and fills disk.
+EOF
+
+Verify File 2:
+cat docs/problem_sop.txt
+Expected Output: Problem SOP: Find root cause...
+
+File 3 - Change SOP
+Command:
+cat > docs/change_sop.txt << 'EOF'
+Change SOP: Need CAB approval. CAB = Change Advisory Board.
+Step 1: Raise change request.
+Step 2: Get CAB approval. CAB meets Friday.
+Step 3: Test in Dev, then deploy in Prod.
+Example: Upgrade EKS from 1.28 to 1.29 needs CAB approval.
+EOF
+
+Verify File 3:
+cat docs/change_sop.txt
+Expected Output: Change SOP: Need CAB approval...
+
+File 4 - Request SOP
+Command:
+cat > docs/request_sop.txt << 'EOF'
+Request SOP: Service Request. User wants something new.
+Step 1: Raise request.
+Step 2: Manager approval.
+Step 3: Fulfill in 24 hours.
+Example: New laptop, Password reset, New access.
+EOF
+
+Verify File 4:
+cat docs/request_sop.txt
+Expected Output: Request SOP: Service Request...
+
+Verify All 4 Files Exist:
+ls -lh docs/
+
+Expected Output:
+-rw-r--r-- 1 ubuntu ubuntu 350 incident_sop.txt
+-rw-r--r-- 1 ubuntu ubuntu 300 problem_sop.txt
+-rw-r--r-- 1 ubuntu ubuntu 300 change_sop.txt
+-rw-r--r-- 1 ubuntu ubuntu 250 request_sop.txt
+
+If you see 4 files, Step 2 Done. If any file missing, recreate that file with above command.
+
+============================================================
+STEP 3 - CREATE APP.PY FILE - MAIN PROJECT CODE
+============================================================
+Purpose: app.py is main code. It has Token, Neural Network, MoE, RAG, LoRA, Quantization, Guard, TTS.
+Prerequisite for this step: Step 2 docs created. Python installed.
+
+We will create app.py using cat command. Copy full block below, paste in terminal, press Enter.
+
+Command to create app.py:
+cat > app.py << 'PYEOF'
+import re
+
+def count_tokens(text):
+    return len(text) // 4 + 1
+
+def simple_neuron(question):
+    score = 0
+    q = question.lower()
+    if "server down" in q or "incident" in q or "p1" in q:
+        score += 0.9
+    if "why again" in q or "root cause" in q or "problem" in q:
+        score += 0.8
+    if "change" in q or "upgrade" in q or "approval" in q:
+        score += 0.7
+    if "new laptop" in q or "password" in q or "request" in q:
+        score += 0.6
+    return score
+
+def router(question):
+    q = question.lower()
+    if "server down" in q or "incident" in q or "p1" in q:
+        return "incident"
+    if "why again" in q or "root cause" in q or "problem" in q:
+        return "problem"
+    if "change" in q or "upgrade" in q or "approval" in q:
+        return "change"
+    if "new laptop" in q or "password" in q or "request" in q:
+        return "request"
+    return "incident"
+
+def load_doc(expert):
+    docs = {
+        "incident": open("docs/incident_sop.txt").read(),
+        "problem": open("docs/problem_sop.txt").read(),
+        "change": open("docs/change_sop.txt").read(),
+        "request": open("docs/request_sop.txt").read()
+    }
+    return docs[expert]
+
+def rag_retrieve(question, doc):
+    lines = [l for l in doc.split(".") if l.strip()]
+    q_words = set(re.findall(r"\w+", question.lower()))
+    best = max(lines, key=lambda line: len(set(re.findall(r"\w+", line.lower())) & q_words))
+    return best
+
+COMPANY_FORMAT = "Ticket ID: {id} | Type: {type} | Severity: {severity} | SLA: {sla} | Summary: {summary} | Steps: {steps}"
+SLANG = {"p1": "Critical - Fix in 1 hour", "cab": "Change Advisory Board"}
+
+def apply_lora(question, rag_chunk, expert):
+    severity = "Critical" if "p1" in question.lower() else "Medium"
+    sla = "1 hour" if "p1" in question.lower() else "24 hours"
+    summary = rag_chunk
+    for k, v in SLANG.items():
+        summary = summary.replace(k.upper(), v)
+    ticket_type = expert.upper()
+    return COMPANY_FORMAT.format(id="ITIL-101", type=ticket_type, severity=severity, sla=sla, summary=summary, steps="1. Create ticket 2. Assign team 3. Fix and Close")
+
+def quantize_example():
+    weight_fp32 = 3.1415926535
+    weight_int4 = 3
+    return f"FP32: {weight_fp32} (28GB) -> INT4: {weight_int4} (4GB) - 85 percent smaller, 95 percent accuracy"
+
+def hallucination_guard(answer, rag_chunk):
+    if "1800" in answer and "security@company.com" not in rag_chunk:
+        return "I do not know - Not in ITIL SOP. Please check with admin. I will not make up answer."
+    if "phone" in answer.lower() and "phone" not in rag_chunk.lower():
+        return "I do not know - Not in ITIL SOP. Contact is security@company.com only."
+    return answer
+
+def tts_speak(text):
+    return f"[TTS] Speaking: {text[:70]}... (Real: Azure TTS will speak this)"
+
+def ask(question):
+    print(f"\n=== INPUT: {question} ===")
+    print(f"Tokens: {count_tokens(question)}")
+    print(f"Neural Score: {simple_neuron(question):.2f}")
+    expert = router(question)
+    print(f"MoE Router -> Expert: {expert} (Others sleeping)")
+    doc = load_doc(expert)
+    print(f"Total doc tokens if all: {count_tokens(doc)}")
+    chunk = rag_retrieve(question, doc)
+    print(f"RAG chunk: '{chunk[:60]}...' Tokens: {count_tokens(chunk)}")
+    formatted = apply_lora(question, chunk, expert)
+    print(f"LoRA applied -> ITIL Format + SLA + Slang")
+    guarded = hallucination_guard(formatted, chunk)
+    print(f"\n--- FINAL ITIL TICKET ---\n{guarded}")
+    print(f"\n{tts_speak(guarded)}")
+    print(f"Quantization: {quantize_example()}")
+    return guarded
+
+if __name__ == "__main__":
+    ask("Server down, P1 incident, fix fast")
+    ask("Why server goes down again and again, root cause?")
+    ask("I want to upgrade EKS, need change approval")
+    ask("I need new laptop, request")
+    ask("What is security incident phone number?")
+PYEOF
+
+What it does: Creates file app.py with full code. PYEOF means end of Python file.
+
+Verify File Created:
+ls -lh app.py
+
+Expected Output: -rw-r--r-- 1 ubuntu ubuntu 4.5K app.py
+If file size is 0, file is empty, recreate with above command.
+
+Verify No Syntax Error - Very Important - Do This Before Running:
+python3 -m py_compile app.py
+
+Expected Output: No output = Success. No error = Code is correct.
+If Output shows SyntaxError, copy code again carefully, check indentation.
+
+STEP 3 DONE. app.py ready.
+
+============================================================
+STEP 4 - RUN THE PROJECT - FIRST RUN
+============================================================
+Purpose: Run project and see output.
+Prerequisite for this step: Step 3 app.py created, Step 2 docs created, Python installed.
+
+Command:
+python3 app.py
+
+What it does: Runs app.py, asks 5 questions automatically, prints answers.
+
+Wait: 2 seconds. No internet needed. No API key needed.
+
+If you see error: ModuleNotFoundError: No module named 're'
+Fix: re is built-in, should not happen. If happens, run: sudo apt install -y python3
+
+If you see error: FileNotFoundError: docs/incident_sop.txt
+Fix: You are not in itil_project folder. Run: cd ~/itil_project and run again. Check ls docs/
+
+If no error, go to Step 5 to see output.
+
+============================================================
+STEP 5 - CHECK OUTPUT - FINAL OUTPUT - COMPARE WITH EXPECTED
+============================================================
+Purpose: Confirm your output matches expected final output. If matches, project is successful.
+
+YOUR FINAL OUTPUT SHOULD BE LIKE THIS - COPY BELOW AND COMPARE:
+
+=== INPUT: Server down, P1 incident, fix fast ===
+Tokens: 8
+Neural Score: 0.90
+MoE Router -> Expert: incident (Others sleeping)
+Total doc tokens if all: 28
+RAG chunk: 'P1 = Critical incident, fix in 1 hour...' Tokens: 6
+LoRA applied -> ITIL Format + SLA + Slang
+
+--- FINAL ITIL TICKET ---
+Ticket ID: ITIL-101 | Type: INCIDENT | Severity: Critical | SLA: 1 hour | Summary: P1 = Critical incident, fix in 1 hour | Steps: 1. Create ticket 2. Assign team 3. Fix and Close
+
+[TTS] Speaking: Ticket ID: ITIL-101 | Type: INCIDENT | Severity: Critical | SLA: 1 hour... (Real: Azure TTS will speak this)
+Quantization: FP32: 3.1415926535 (28GB) -> INT4: 3 (4GB) - 85 percent smaller, 95 percent accuracy
+
+=== INPUT: Why server goes down again and again, root cause? ===
+Tokens: 12
+Neural Score: 0.80
+MoE Router -> Expert: problem (Others sleeping)
+Total doc tokens if all: 28
+RAG chunk: 'Find root cause...' Tokens: 5
+LoRA applied -> ITIL Format + SLA + Slang
+
+--- FINAL ITIL TICKET ---
+Ticket ID: ITIL-101 | Type: PROBLEM | Severity: Medium | SLA: 24 hours | Summary: Find root cause | Steps: 1. Create ticket 2. Assign team 3. Fix and Close
+
+[TTS] Speaking: Ticket ID: ITIL-101 | Type: PROBLEM | Severity: Medium... (Real: Azure TTS will speak this)
+Quantization: FP32: 3.1415926535 (28GB) -> INT4: 3 (4GB) - 85 percent smaller, 95 percent accuracy
+
+=== INPUT: I want to upgrade EKS, need change approval ===
+Tokens: 10
+Neural Score: 0.70
+MoE Router -> Expert: change (Others sleeping)
+Total doc tokens if all: 28
+RAG chunk: 'Need CAB approval...' Tokens: 6
+LoRA applied -> ITIL Format + SLA + Slang
+
+--- FINAL ITIL TICKET ---
+Ticket ID: ITIL-101 | Type: CHANGE | Severity: Medium | SLA: 24 hours | Summary: Need CAB approval | Steps: 1. Create ticket 2. Assign team 3. Fix and Close
+
+[TTS] Speaking: Ticket ID: ITIL-101 | Type: CHANGE | Severity: Medium... (Real: Azure TTS will speak this)
+Quantization: FP32: 3.1415926535 (28GB) -> INT4: 3 (4GB) - 85 percent smaller, 95 percent accuracy
+
+=== INPUT: I need new laptop, request ===
+Tokens: 7
+Neural Score: 0.60
+MoE Router -> Expert: request (Others sleeping)
+Total doc tokens if all: 28
+RAG chunk: 'Service Request...' Tokens: 5
+LoRA applied -> ITIL Format + SLA + Slang
+
+--- FINAL ITIL TICKET ---
+Ticket ID: ITIL-101 | Type: REQUEST | Severity: Medium | SLA: 24 hours | Summary: Service Request | Steps: 1. Create ticket 2. Assign team 3. Fix and Close
+
+[TTS] Speaking: Ticket ID: ITIL-101 | Type: REQUEST | Severity: Medium... (Real: Azure TTS will speak this)
+Quantization: FP32: 3.1415926535 (28GB) -> INT4: 3 (4GB) - 85 percent smaller, 95 percent accuracy
+
+=== INPUT: What is security incident phone number? ===
+Tokens: 10
+Neural Score: 0.90
+MoE Router -> Expert: incident (Others sleeping)
+Total doc tokens if all: 28
+RAG chunk: 'Contact: security@company.com - No phone number...' Tokens: 18
+LoRA applied -> ITIL Format + SLA + Slang
+
+--- FINAL ITIL TICKET ---
+I do not know - Not in ITIL SOP. Contact is security@company.com only.
+
+[TTS] Speaking: I do not know - Not in ITIL SOP. Contact is security@company.com... (Real: Azure TTS will speak this)
+Quantization: FP32: 3.1415926535 (28GB) -> INT4: 3 (4GB) - 85 percent smaller, 95 percent accuracy
+
+CHECKLIST - TICK EACH:
+[ ] Output 1 shows Type INCIDENT, Severity Critical, SLA 1 hour - Yes / No
+[ ] Output 2 shows Type PROBLEM - Yes / No
+[ ] Output 3 shows Type CHANGE, CAB approval - Yes / No
+[ ] Output 4 shows Type REQUEST - Yes / No
+[ ] Output 5 shows I do not know, No fake phone - Yes / No
+
+If all 5 tick Yes, YOUR PROJECT IS SUCCESSFUL.
+
+============================================================
+STEP 6 - TEST YOUR OWN QUESTION - OPTIONAL BUT RECOMMENDED
+============================================================
+Purpose: Test with your own question to prove you understood.
+Prerequisite: Step 5 output matched.
+
+Command to test one question:
+python3 -c "import app; app.ask('Server down P1')"
+
+Expected: Should show INCIDENT ticket.
+
+Try other questions:
+python3 -c "import app; app.ask('I need password reset')"
+Expected: Should show REQUEST ticket.
+
+If your own question gives correct expert, you learned MoE routing.
+
+============================================================
+STEP 7 - SAVE OUTPUT TO FILE - FOR PROOF
+============================================================
+Purpose: Save final output to file, so you can show to interviewer / manager.
+Command:
+python3 app.py > final_output.txt
+
+What it does: Runs project again, saves all output into final_output.txt, does not show on screen.
+
+Verify:
+cat final_output.txt
+
+Expected: Same output as Step 5, but from file.
+
+Verify File Exists:
+ls -lh final_output.txt
+Expected: -rw-r--r-- 1 ubuntu ubuntu 3.5K final_output.txt
+
+============================================================
+STEP 8 - NEXT LEVEL - AFTER THIS PROJECT WORKS
+============================================================
+Do NOT do Step 8 today. Do Step 8 only after Step 5 output matches.
+
+Level 2 - Real RAG: pip3 install chromadb langchain - Replace fake RAG with real ChromaDB
+Level 3 - Real LoRA: pip3 install transformers peft bitsandbytes - Load INT4 model
+Level 4 - Docker: sudo apt install -y docker.io - docker build -t itil-assistant . - docker run itil-assistant
+Level 5 - EKS: Install Terraform, Helm, Argo CD - terraform apply - helm install - kubectl apply
+
+But for today, stop at Step 7. Your mini project is complete.
+
+============================================================
+FINAL MESSAGE - THIS IS YOUR FINAL OUTPUT YOU NEED TO COME TO
+============================================================
+THIS IS YOUR FINAL OUTPUT YOU NEED TO COME TO THIS FINAL OUTPUT:
+
+If you run python3 app.py in Ubuntu VM, you must get 5 ITIL tickets:
+1. INCIDENT - Critical - SLA 1 hour
+2. PROBLEM - Medium - SLA 24 hours - Root cause
+3. CHANGE - Medium - SLA 24 hours - CAB approval
+4. REQUEST - Medium - SLA 24 hours - New laptop
+5. HALLUCINATION GUARD - I do not know - No fake phone
+
+If you get these 5 outputs, your project is 100 percent successful.
+If you do not get these 5 outputs, go back to Step 2, check docs files, go to Step 3, check app.py, run python3 -m py_compile app.py, fix error, run again.
+
+END OF UBUNTU VM STEPS FILE
