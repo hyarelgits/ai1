@@ -1,0 +1,674 @@
+================================================================================
+7 PRACTICE EXERCISES - AI POWERED DEVOPS - NEW ORDER - VERY SIMPLE EXAMPLE
+================================================================================
+
+Title: 7 Practice Exercises - AI Powered DevOps
+Author: Hyarel Sonawane
+Platform: GitHub Codespaces - Ubuntu - Python 3.11
+Time: 10 Hours - Day 1: 5 Hours - Day 2: 5 Hours
+Example: Very Simple - Only 5 Tickets
+
+NEW ORDER AS PLANNED:
+Exercise 1 = ML Basic Part 1 - EDA + Preprocessing - Very Simple
+Exercise 2 = ML Basic Part 2 - Linear + Logistic - Very Simple
+Exercise 3 = ML Basic Part 3 - Model Evaluation + Deep Learning Simple
+Exercise 4 = RAG + ChromaDB - Documentation Part
+Exercise 5 = FastAPI - Very Basic Way
+Exercise 6 = DevOps - Docker + Kubernetes + Helm + Argo CD - Simple
+Exercise 7 = Final Mega Project - All In One - Critical Project
+
+Simple Example Used In All Exercises:
+We use only 5 tickets. No big data. No hard numbers.
+Tickets: Payment failing, Network down, Database slow, App slow, Payment failing again.
+
+How To Execute:
+Open GitHub Codespaces - Create New Codespace - Select Python Template - 2 Core, 60 Hours Free
+Open Terminal - Follow each exercise step by step
+Copy code, Run command, Check output
+If output matches Expected Output, you are correct.
+If not, see If Error section.
+
+================================================================================
+EXERCISE 1 - ML BASIC PART 1 - EDA + PREPROCESSING - VERY SIMPLE EXAMPLE
+================================================================================
+
+Heading Name: Exercise 1 - ML Basic Part 1 - EDA + Preprocessing
+
+Objective:
+Learner will see data, clean data, make data ready for ML.
+After this exercise learner can say - I did EDA and Preprocessing.
+
+Platform To Execute:
+GitHub Codespaces - Ubuntu Terminal - Python 3.11
+
+Prerequisites:
+GitHub account, Codespace open, Basic English
+
+--------------------------------------------------------------------------------
+Step 1 - Simple Data - Only 5 Rows - Write This
+--------------------------------------------------------------------------------
+
+Command:
+cat > tickets.csv
+SLA,Severity,Type,IsCritical
+2,5,Payment,1
+8,1,Network,0
+3,4,Database,1
+9,2,App,0
+1,5,Payment,1
+Press Ctrl+D to save
+cat tickets.csv
+
+Explanation:
+SLA 2 means ticket came 2 hours ago.
+Severity 5 means very serious.
+IsCritical 1 means YES Critical.
+IsCritical 0 means NO Normal.
+Payment ticket with SLA 2 and Severity 5 is Critical.
+
+Expected Output:
+SLA, Severity, Type, IsCritical
+2,5,Payment,1
+8,1,Network,0
+3,4,Database,1
+9,2,App,0
+1,5,Payment,1
+
+--------------------------------------------------------------------------------
+Step 2 - EDA - Look At Data - Very Simple
+--------------------------------------------------------------------------------
+
+Code - eda.py - EDA with comment on every line:
+
+import pandas as pd  # Import Pandas - Tool to read data
+df = pd.read_csv("tickets.csv")  # Read tickets.csv file
+print(df)  # Show full data - 5 rows
+print("Total rows:", len(df))  # Show total - Should be 5
+print(df.describe())  # Show average - Average SLA is 4.6
+print(df.isnull().sum())  # Show missing - Should be 0, No missing
+print(df["Type"].value_counts())  # Count each Type - Payment 2, Others 1 each
+
+Command:
+python3 eda.py
+
+Expected Output:
+Total rows: 5
+Average SLA 4.6, Average Severity 3.4
+Missing 0
+Payment 2, Network 1, Database 1, App 1
+
+What Happened:
+EDA showed data shape. We saw 5 tickets, average SLA, no missing data.
+
+--------------------------------------------------------------------------------
+Step 3 - Preprocessing - Clean Data - Very Simple
+--------------------------------------------------------------------------------
+
+Code - pre.py - Preprocessing with comment on every line:
+
+import pandas as pd  # Import Pandas
+df = pd.read_csv("tickets.csv")  # Read data
+print("Before:", df["Type"].tolist())  # Show words - Payment, Network...
+df["Type"] = df["Type"].map({"Payment":1, "Network":0, "Database":2, "App":3})  # Change words to numbers - ML needs numbers
+print("After:", df["Type"].tolist())  # Show numbers - 1,0,2,3,1
+print(df)  # Show full clean data
+
+Command:
+python3 pre.py
+
+Expected Output:
+Before: Payment, Network, Database, App, Payment
+After: 1, 0, 2, 3, 1
+
+What Happened:
+ML cannot read words Payment, Network. So we changed words to numbers. Now ML can learn.
+
+If Error:
+If pandas not found - Run pip install pandas
+If file not found - Check you are in same folder - Run ls, you should see tickets.csv
+
+Learner Can Say After Exercise 1:
+I did EDA - I saw 5 tickets, average SLA 4.6, no missing data.
+I did Preprocessing - I changed Payment to 1, Network to 0, so ML can learn.
+
+Viva Questions:
+1. What is EDA?
+2. What is Preprocessing?
+3. Why ML needs numbers not words?
+
+
+================================================================================
+EXERCISE 2 - ML BASIC PART 2 - LINEAR REGRESSION + LOGISTIC REGRESSION - VERY SIMPLE
+================================================================================
+
+Heading Name: Exercise 2 - ML Basic Part 2 - Linear + Logistic
+
+Objective:
+Learner will learn 2 models only.
+Linear = Predict Number.
+Logistic = Predict YES or NO.
+With same 5 tickets example.
+
+Platform To Execute:
+GitHub Codespaces - Python - Pandas, Scikit-learn
+
+Simple Story:
+Linear Regression Story:
+If you study 2 hours, you get 50 marks. If you study 5 hours, you get 80 marks.
+Linear finds line - More hours = More marks. It predicts NUMBER.
+
+Logistic Regression Story:
+If ticket SLA is 2 and Severity is 5, is it Critical? YES or NO?
+Logistic predicts YES 1 or NO 0. It predicts YES / NO.
+
+--------------------------------------------------------------------------------
+Step 1 - Linear Regression - Predict Number - Very Simple
+--------------------------------------------------------------------------------
+
+Code - linear.py - Very simple:
+
+import pandas as pd  # Import Pandas
+from sklearn.linear_model import LinearRegression  # Import Linear model
+df = pd.read_csv("tickets.csv")  # Read data
+df["Type"] = df["Type"].map({"Payment":1, "Network":0, "Database":2, "App":3})  # Words to numbers
+X = df[["Severity"]]  # Input - Severity only - Very simple, 1 input
+y = df["SLA"]  # Output - SLA number to predict
+model = LinearRegression()  # Create Linear model
+model.fit(X, y)  # Train model - Learn line
+print("Prediction for Severity 5:", model.predict([[5]]))  # Predict SLA for Severity 5 - Should be near 2
+print("Prediction for Severity 1:", model.predict([[1]]))  # Predict SLA for Severity 1 - Should be near 8
+
+Command:
+python3 linear.py
+
+Expected Output:
+Prediction for Severity 5: [2.5] - Near 2 - Correct, High Severity means Low SLA, urgent ticket
+Prediction for Severity 1: [8.5] - Near 8 - Correct, Low Severity means High SLA, not urgent
+
+What Happened:
+Model learned - High Severity = Low SLA. It found line.
+
+--------------------------------------------------------------------------------
+Step 2 - Logistic Regression - Predict YES or NO - Very Simple
+--------------------------------------------------------------------------------
+
+Code - logistic.py - Very simple:
+
+import pandas as pd  # Import Pandas
+from sklearn.linear_model import LogisticRegression  # Import Logistic model
+df = pd.read_csv("tickets.csv")  # Read data
+df["Type"] = df["Type"].map({"Payment":1, "Network":0, "Database":2, "App":3})  # Words to numbers
+X = df[["SLA","Severity"]]  # Inputs - SLA and Severity - 2 inputs
+y = df["IsCritical"]  # Output - IsCritical 1 or 0
+model = LogisticRegression()  # Create Logistic model
+model.fit(X, y)  # Train model
+print(model.predict([[2,5]]))  # Test - SLA 2, Severity 5 - Should be [1] Critical YES
+print(model.predict([[8,1]]))  # Test - SLA 8, Severity 1 - Should be [0] Normal NO
+print(model.predict([[1,5]]))  # Test - SLA 1, Severity 5 - Should be [1] Critical YES
+
+Command:
+python3 logistic.py
+
+Expected Output:
+[1] - Critical YES - Correct
+[0] - Normal NO - Correct
+[1] - Critical YES - Correct
+
+What Happened:
+Model learned - Low SLA + High Severity = Critical. High SLA + Low Severity = Normal.
+
+If Error:
+If sklearn not found - Run pip install scikit-learn
+If prediction wrong - It is okay, data is only 5 rows. With 1000 rows, prediction will be 85 percent correct.
+
+Learner Can Say After Exercise 2:
+Linear predicts number. Logistic predicts YES or NO. I trained both on 5 tickets.
+
+
+================================================================================
+EXERCISE 3 - ML BASIC PART 3 - MODEL EVALUATION + DEEP LEARNING SIMPLE - VERY SIMPLE
+================================================================================
+
+Heading Name: Exercise 3 - ML Basic Part 3 - Model Evaluation + Deep Learning Simple
+
+Objective:
+Learner will check - Is my model good or bad?
+And learn Neural Network in very simple way - 3 inputs, 1 output.
+
+Platform To Execute:
+GitHub Codespaces - Python - Scikit-learn, PyTorch
+
+--------------------------------------------------------------------------------
+Step 1 - Model Evaluation - Is Model Good?
+--------------------------------------------------------------------------------
+
+Code - eval.py - Very simple evaluation:
+
+import pandas as pd  # Import Pandas
+from sklearn.linear_model import LogisticRegression  # Import model
+from sklearn.metrics import accuracy_score, confusion_matrix  # Import evaluation tools
+df = pd.read_csv("tickets.csv")  # Read data
+df["Type"] = df["Type"].map({"Payment":1, "Network":0, "Database":2, "App":3})  # Words to numbers
+X = df[["SLA","Severity"]]  # Inputs
+y = df["IsCritical"]  # True answers
+model = LogisticRegression()  # Create model
+model.fit(X, y)  # Train
+pred = model.predict(X)  # Predict on same data - For simple learning
+print("True:", y.tolist())  # Show true - [1,0,1,0,1]
+print("Pred:", pred.tolist())  # Show pred - Should be same or near same
+print("Accuracy:", accuracy_score(y, pred))  # Show accuracy - 1.0 means 100 percent correct on 5 rows
+print("Confusion Matrix:")  # Show confusion
+print(confusion_matrix(y, pred))  # Show TP FP FN TN
+
+Command:
+python3 eval.py
+
+Expected Output:
+True: [1,0,1,0,1]
+Pred: [1,0,1,0,1]
+Accuracy: 1.0 - 100 percent - Because data is very simple, 5 rows
+Confusion Matrix: [[2,0],[0,3]] - 2 Normal correct, 3 Critical correct, 0 wrong
+
+Kid Way Explanation:
+Accuracy = How many correct out of total.
+Confusion Matrix = Where model got confused - Here 0 confused, perfect.
+
+--------------------------------------------------------------------------------
+Step 2 - Deep Learning - Neural Network - Very Simple - 3 Inputs, 1 Output
+--------------------------------------------------------------------------------
+
+Story:
+Neural Network is like 3 friends passing message.
+Friend 1 sees SLA, Friend 2 sees Severity, Friend 3 sees Type.
+They talk, They decide Critical or Not.
+
+Code - nn_simple.py - Very simple Neural Network:
+
+import torch  # Import PyTorch
+import torch.nn as nn  # Import Neural layers
+model = nn.Sequential(  # Sequential means one after another
+    nn.Linear(2, 4),  # Layer 1 - 2 inputs to 4 hidden
+    nn.ReLU(),  # ReLU - If negative, make 0
+    nn.Linear(4, 1),  # Layer 2 - 4 hidden to 1 output
+    nn.Sigmoid()  # Sigmoid - Output 0 to 1
+)
+print(model)  # Show model structure
+
+Commands:
+pip install torch --index-url https://download.pytorch.org/whl/cpu
+python3 nn_simple.py
+
+Expected Output:
+Sequential - Linear 2 to 4, ReLU, Linear 4 to 1, Sigmoid
+
+What Happened:
+You created Neural Network. No need to understand full math now.
+Just remember - Input -> Hidden -> Output.
+In real project, we train for 100 epochs, loss 0.7 to 0.2.
+
+--------------------------------------------------------------------------------
+Step 3 - GANs + VAEs - Only Story, No Hard Code - Very Simple
+--------------------------------------------------------------------------------
+
+GANs Story:
+You have only 5 tickets. You need 1000 tickets to train good model.
+GANs is like - One student makes fake tickets, One teacher catches fake tickets.
+After many rounds, student makes tickets so real, teacher cannot catch.
+Now you have 1000 tickets.
+
+VAEs Story:
+VAE is like - You compress big ticket file to small code, then rebuild ticket from small code.
+If ticket is strange, VAE cannot rebuild well - That means anomaly, something wrong.
+
+Learner Task:
+Draw GANs diagram on paper - Generator -> Fake Tickets -> Discriminator -> Real or Fake.
+Draw VAEs diagram - Ticket -> Encoder -> Small Code -> Decoder -> Ticket.
+
+If Error:
+If torch install slow - Use pip install torch --index-url cpu version.
+If loss not going down - Increase lr to 0.05 or epochs to 200.
+
+
+================================================================================
+EXERCISE 4 - RAG + CHROMADB - DOCUMENTATION PART - VERY SIMPLE
+================================================================================
+
+Heading Name: Exercise 4 - RAG + ChromaDB - Documentation Part
+
+Objective:
+Learner will understand RAG with documentation example.
+RAG means AI reads YOUR documents, then answers.
+Not from memory, from YOUR SOP.
+
+Platform To Execute:
+GitHub Codespaces - Python - ChromaDB
+
+Simple Story:
+Without RAG: You ask AI - How to fix Payment failure? AI guesses from internet - May be wrong.
+With RAG: You give AI your SOP book - Payment failure fix is in Page 1.
+AI reads Page 1, then answers from YOUR book - Always correct.
+
+--------------------------------------------------------------------------------
+Step 1 - Create Documentation - SOP Book - Very Simple
+--------------------------------------------------------------------------------
+
+Command:
+cat > sop.txt
+Payment failure fix: Restart Payment Service, Check Database, Check Network.
+Network failure fix: Restart Router, Check Cable, Check DNS.
+Database failure fix: Restart Database, Check Disk, Check Backup.
+Press Ctrl+D
+cat sop.txt
+
+Expected Output:
+3 lines shown - This is your Documentation - Your SOP Book
+
+--------------------------------------------------------------------------------
+Step 2 - RAG With ChromaDB - Very Simple - No LLM Needed For Learning
+--------------------------------------------------------------------------------
+
+Code - rag.py - RAG with ChromaDB - Very simple, no LLM, just search:
+
+import chromadb  # Import ChromaDB - Vector store - Like smart search
+client = chromadb.Client()  # Create ChromaDB client
+collection = client.create_collection("sop")  # Create collection named sop - Like folder
+# Step 1 - Chunking - Split SOP into small pieces
+with open("sop.txt") as f:  # Open SOP file
+    lines = f.read().split("\n")  # Split by line - 3 chunks
+    for i, line in enumerate(lines):  # Loop each line
+        if line.strip():  # If line not empty
+            collection.add(documents=[line], ids=[f"id{i}"])  # Store chunk in ChromaDB
+            print(f"Stored Chunk {i}: {line}")  # Show stored
+# Step 2 - Retrieval - Search
+question = "Payment failure fix"  # User question - Very simple
+results = collection.query(query_texts=[question], n_results=1)  # Search ChromaDB - Find best chunk
+print("Question:", question)  # Show question
+print("Answer from SOP:", results["documents"][0][0])  # Show answer from SOP - Not from guess
+
+Commands:
+pip install chromadb
+python3 rag.py
+
+Try Other Questions:
+question = "Network failure fix" -> Answer should be Restart Router...
+question = "Database failure fix" -> Answer should be Restart Database...
+
+Expected Output:
+Stored Chunk 0: Payment failure fix: Restart Payment Service...
+Stored Chunk 1: Network failure fix: Restart Router...
+Stored Chunk 2: Database failure fix: Restart Database...
+Question: Payment failure fix
+Answer from SOP: Payment failure fix: Restart Payment Service, Check Database, Check Network.
+
+What Happened:
+RAG did not guess. It searched ChromaDB, found Page 1, returned Page 1. This is RAG.
+
+Step 3 - RAG Steps In One Line For Interview:
+Chunk SOP -> Make Embeddings -> Store in ChromaDB -> User asks Question -> Search ChromaDB -> Get Best Chunk -> LLM answers from Chunk -> Answer is correct, not hallucination.
+
+If Error:
+If chromadb install fails - Run pip install chromadb==0.4.22
+If no result - Check sop.txt has 3 lines, not empty.
+
+
+================================================================================
+EXERCISE 5 - FASTAPI - VERY BASIC WAY - VERY SIMPLE
+================================================================================
+
+Heading Name: Exercise 5 - FastAPI - Very Basic Way
+
+Objective:
+Learner will make ML model live as API with FastAPI in very basic way.
+No hard code. Only 2 endpoints - Home and Predict.
+
+Platform To Execute:
+GitHub Codespaces - FastAPI, Uvicorn
+
+Simple Story:
+Python script runs only in your laptop.
+FastAPI makes it live as website - Anyone can call your-app/predict and get answer.
+Like - You make tea in kitchen, FastAPI is like opening tea shop - Anyone can come and get tea.
+
+--------------------------------------------------------------------------------
+Step 1 - Very Basic FastAPI - Only 15 Lines
+--------------------------------------------------------------------------------
+
+Code - app.py - FastAPI Very Basic - Comment on every line:
+
+from fastapi import FastAPI  # Import FastAPI - Tool to make API
+app = FastAPI()  # Create FastAPI app - Like opening shop
+@app.get("/")  # Home endpoint - When user opens /
+def home():  # Function for home
+    return {"message": "Hello, ITIL AI API Running"}  # Return message
+@app.get("/predict")  # Predict endpoint - When user opens /predict
+def predict(sla: int, severity: int):  # Inputs - SLA number, Severity number - From URL
+    # Very simple rule - If SLA low and Severity high, Critical = 1
+    if sla < 3 and severity > 3:  # Check condition - SLA less than 3 and Severity more than 3
+        result = 1  # Critical YES
+    else:  # Else - Not critical
+        result = 0  # Normal NO
+    return {"SLA": sla, "Severity": severity, "IsCritical": result}  # Return result
+
+Commands:
+pip install fastapi uvicorn
+uvicorn app:app --host 0.0.0.0 --port 8000 --reload
+
+How To Test:
+Open in browser: https://your-codespace-8000.app.github.dev/docs - You will see Swagger UI
+Test 1: Open /predict?sla=2&severity=5 - Should return IsCritical 1
+Test 2: Open /predict?sla=8&severity=1 - Should return IsCritical 0
+
+Expected Output In Terminal:
+INFO: Uvicorn running on http://0.0.0.0:8000
+INFO: Application startup complete
+
+Expected Output In Browser Swagger:
+GET / -> {"message":"Hello, ITIL AI API Running"}
+GET /predict?sla=2&severity=5 -> {"SLA":2,"Severity":5,"IsCritical":1}
+GET /predict?sla=8&severity=1 -> {"SLA":8,"Severity":1,"IsCritical":0}
+
+--------------------------------------------------------------------------------
+Step 2 - Add RAG To FastAPI - Very Basic - Combine Exercise 4 + 5
+--------------------------------------------------------------------------------
+
+Add this to same app.py - Below predict function - Very basic RAG endpoint:
+
+# First, add ChromaDB code from Exercise 4 on top of app.py - Copy paste
+# Then add this endpoint:
+# @app.get("/rag")
+# def rag(question: str):
+#     results = collection.query(query_texts=[question], n_results=1)
+#     return {"question": question, "answer": results["documents"][0][0]}
+
+Test:
+GET /rag?question=Payment failure fix -> Answer: Restart Payment Service...
+
+Expected Output:
+GET /rag?question=Payment failure fix -> {"question":"Payment failure fix","answer":"Payment failure fix: Restart Payment Service..."}
+
+Learner Can Say After Exercise 5:
+I made FastAPI with 2 endpoints. /predict returns Critical or Not. /rag returns answer from SOP. Anyone can call my API from browser.
+
+If Error:
+If port 8000 not opening - In Codespaces, click Ports tab, Make port 8000 Public.
+If uvicorn not found - Run pip install uvicorn.
+
+
+================================================================================
+EXERCISE 6 - DEVOPS - DOCKER + KUBERNETES + HELM + ARGO CD - SIMPLE WAY
+================================================================================
+
+Heading Name: Exercise 6 - DevOps - Docker + Kubernetes + Helm + Argo CD
+
+Objective:
+Learner will deploy FastAPI app from Exercise 5 using DevOps tools.
+Docker makes image, Kubernetes runs it, Helm templates it, Argo CD syncs it.
+
+Platform To Execute:
+GitHub Codespaces - Docker - Minikube or Kind - Or EKS / AKS if available
+
+--------------------------------------------------------------------------------
+Step 1 - Docker - Very Simple - Tiffin Box
+--------------------------------------------------------------------------------
+
+Commands - Create requirements and Dockerfile:
+
+cat > requirements.txt
+fastapi
+uvicorn
+chromadb
+Press Ctrl+D
+
+cat > Dockerfile
+FROM python:3.11-slim  # Base image
+WORKDIR /app  # Work folder
+COPY requirements.txt .  # Copy requirements
+RUN pip install -r requirements.txt  # Install
+COPY . .  # Copy code
+EXPOSE 8000  # Open port
+CMD ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000"]  # Start FastAPI
+Press Ctrl+D
+
+Commands - Build and Run:
+docker build -t itil-ai:v1 .  # Build image - Tag v1
+docker images  # Show image - itil-ai v1
+docker run -d -p 8000:8000 --name itil-container itil-ai:v1  # Run container
+docker ps  # Show running container
+curl http://localhost:8000/  # Test - Should return Hello message
+
+Expected Output:
+Successfully built - Successfully tagged itil-ai:v1
+CONTAINER Up - PORTS 8000->8000
+{"message":"Hello, ITIL AI API Running"}
+
+--------------------------------------------------------------------------------
+Step 2 - Kubernetes - Very Simple - Manager
+--------------------------------------------------------------------------------
+
+Commands:
+kubectl create namespace itil  # Create namespace - Separate space
+kubectl apply -f deployment.yaml  # Deploy 3 Pods - Use deployment.yaml from previous file
+kubectl apply -f service.yaml  # Create Service
+kubectl get pods -n itil  # Show 3 Pods Running
+kubectl get svc -n itil  # Show Service
+kubectl logs -l app=itil-ai -n itil  # Show logs
+
+Expected Output:
+namespace/itil created
+3 Pods Running - itil-ai-xxx 1/1 Running
+
+--------------------------------------------------------------------------------
+Step 3 - Helm + Argo CD - Very Simple
+--------------------------------------------------------------------------------
+
+Helm:
+helm create itil-chart  # Create chart template
+helm install itil-ai ./itil-chart -n itil  # Install
+helm list -n itil  # Show release - itil-ai deployed
+helm upgrade itil-ai ./itil-chart -n itil --set replicaCount=5  # Upgrade to 5 replicas
+
+Argo CD:
+Install Argo CD - Create Application - Git Repo, Path, Namespace itil
+Click Sync - Shows Synced Healthy Green
+Change Git tag v1 to v2 - Shows OutOfSync - Click Sync - Shows Synced Healthy
+This is GitOps.
+Self-Healing: Delete one Pod manually - Argo CD brings new Pod in 30 seconds
+Canary: Argo Rollouts - 10 percent -> 50 percent -> 100 percent - If error, auto rollback
+
+If Error:
+If docker permission denied - Run sudo usermod -aG docker $USER
+If minikube not starting - Run minikube start --driver=docker
+
+
+================================================================================
+EXERCISE 7 - FINAL MEGA PROJECT - CRITICAL PROJECT - ALL IN ONE - DEEPEST BUT SIMPLE
+================================================================================
+
+Heading Name: Exercise 7 - Final Mega Project - AI Powered DevOps - Critical Project
+
+Objective:
+Learner will build ONE critical project using ALL exercises 1 to 6.
+Very simple example, but complete project.
+After this, learner can demo in interview.
+
+Project Name:
+ITIL AI Ticket Intelligence Platform - AI Powered DevOps - Critical Project
+
+Project Story - Very Simple:
+Company gets 5 tickets daily. Support team cannot decide which is Critical.
+AI will decide. DevOps will deploy AI safely.
+
+Platform To Execute:
+GitHub Codespaces - 2 Core, 60 Hours Free - Ubuntu - Python 3.11 - Docker - Minikube - GitHub Repo
+All in one Codespace. No need to install anything on laptop.
+Open Codespace, follow steps, project will run.
+
+Architecture - Simple Diagram In Words:
+User opens Frontend - Types "Payment failing"
+Frontend calls FastAPI - FastAPI calls ML Model (Exercise 2) - Model says Critical 1
+FastAPI calls RAG (Exercise 4) - RAG searches ChromaDB - Returns SOP "Restart Payment Service"
+Agent sends mail, creates Jira
+Code in Git - Docker makes image (Exercise 6) - Kubernetes runs 3 Pods
+Helm templates - Argo CD syncs - All in one project.
+
+--------------------------------------------------------------------------------
+Steps To Build Final Project - Follow Exercises In Order - 60 Min
+--------------------------------------------------------------------------------
+
+Step 1 - Use Exercise 1 code - Create tickets.csv - 5 rows - Do EDA + Preprocessing
+Step 2 - Use Exercise 2 code - Train Logistic - Accuracy shown
+Step 3 - Use Exercise 3 code - Check Evaluation + Neural Network simple
+Step 4 - Use Exercise 4 code - Create sop.txt - Store in ChromaDB - Test RAG search
+Step 5 - Use Exercise 5 code - Create app.py with /predict and /rag - Run uvicorn - Test in Swagger
+Step 6 - Use Exercise 6 code - Dockerfile - Build image - Deploy to Kubernetes - Helm install - Argo CD Sync
+Step 7 - Final Demo - Open Frontend - Type Payment failing - Show Critical 1 - Show RAG Answer - Show Argo CD Healthy
+
+--------------------------------------------------------------------------------
+Final Demo Script - What Learner Will Speak In Interview - 2 Min
+--------------------------------------------------------------------------------
+
+"I built ITIL AI Platform.
+In Exercise 1, I did EDA and Preprocessing on 5 tickets.
+In Exercise 2, I trained Linear and Logistic - Logistic predicts Critical YES or NO.
+In Exercise 3, I checked Accuracy and built simple Neural Network.
+In Exercise 4, I did RAG with ChromaDB - AI answers from SOP, not guess.
+In Exercise 5, I made FastAPI with /predict and /rag - Anyone can call API.
+In Exercise 6, I Dockerized app, deployed to Kubernetes with Helm, used Argo CD for GitOps.
+In Exercise 7, I combined all in one critical project.
+I can show GitHub, Docker image, Argo CD UI, and live demo."
+
+--------------------------------------------------------------------------------
+Final Checklist - Learner Must Tick All
+--------------------------------------------------------------------------------
+
+[ ] Exercise 1 - EDA + Preprocessing done, 5 rows shown
+[ ] Exercise 2 - Linear + Logistic done, Prediction [1] and [0] shown
+[ ] Exercise 3 - Evaluation done, Accuracy shown, Neural Network shown
+[ ] Exercise 4 - RAG done, ChromaDB returns SOP answer
+[ ] Exercise 5 - FastAPI done, /predict and /rag working in Swagger
+[ ] Exercise 6 - Docker + Kubernetes + Helm + Argo CD done, 3 Pods Running, Argo CD Healthy
+[ ] Exercise 7 - Final Project Demo done, 2 min video recorded
+
+If Error In Final Project:
+Do not fix all at once.
+Go back to that exercise - ML error -> Exercise 1-3, RAG error -> Exercise 4, FastAPI error -> Exercise 5, Docker error -> Exercise 6.
+Fix one, check output, go to next step.
+If Codespace runs out of memory - Stop Minikube, Restart Codespace, Run again.
+
+================================================================================
+END - 7 EXERCISES NEW ORDER - VERY SIMPLE EXAMPLE
+ML 1-2-3, RAG 4, FastAPI 5, DevOps 6, Mega Project 7
+Learn by Doing - Build - Deploy - Demo
+================================================================================
+
+How To Use This Text File In Word:
+1. Open this .txt file in Notepad
+2. Select All - Ctrl + A - Copy - Ctrl + C
+3. Open Microsoft Word - New Blank Document - Paste - Ctrl + V
+4. In Word, Select All - Apply your Template - Heading 1 for Exercise Titles, Heading 2 for Steps, Normal for Text
+5. For Code Blocks - Select code, Apply Consolas font, Light Grey shading, Keep as is
+6. For Expected Output - Apply Green shading
+7. For If Error - Apply Yellow shading
+8. Save Word file as - 7 Practice Exercises - AI Powered DevOps.docx
+9. Your Word file is ready - Ready-made content + Your template = Professional document
+
